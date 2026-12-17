@@ -163,4 +163,5 @@ Chạy đủ 10 phép trước khi viết dòng "Lý do". Phép nào đúng thì
 | E5 | Trục không từ 0 | Chấp nhận cho đường/chấm của tỷ lệ hoặc số dao động hẹp ở mức cao. Cột luôn từ 0 |
 | E6 | Định dạng số | 1.234,5; dấu trừ "−"; đơn vị ở phụ đề. Cần xác nhận lại với chuẩn nội bộ |
 | E7 | Tham số mặc định | Dải biên độ: P10–P90 khi có từ 20 chuỗi, ít hơn thì min–max. Dải dự báo: 80% và 95%. Hồi phục: chạm lại 100% đỉnh cũ, đếm theo kỳ của trục |
+| E9 | Mã hoá so với baseline | Chỉ cho `bar` có `target` và `trend` có `plan`: phần thuận lợi = chevron xanh nối đuôi theo chiều tăng; phần bất lợi = rỗng, viền nét đứt đỏ. Các chart khác giữ màu đặc |
 | E8 | Màu tăng/giảm | Xanh lá = thuận lợi, đỏ = bất lợi, tính theo hướng tốt của chỉ số (`good`), không theo dấu. Cần đối chiếu với chuẩn màu nội bộ của ngân hàng |

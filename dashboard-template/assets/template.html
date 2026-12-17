@@ -173,6 +173,15 @@ function resolveTokens(o) {
 }
 
 /* ---------- các block ---------- */
+/* Texture "tốt lên": chevron đặc nối đuôi nhau theo chiều tăng (phải với thanh ngang, lên với cột/vùng) */
+function chevron(dir) {
+  const c = document.createElement('canvas'), right = dir === 'right', w = right ? 10 : 12, h = right ? 12 : 10;
+  c.width = w; c.height = h; const g = c.getContext('2d');
+  g.fillStyle = css('pos'); g.fillRect(0, 0, w, h); g.fillStyle = css('poskey'); g.beginPath();
+  const pts = right ? [[0, 0], [4, 0], [9, 6], [4, 12], [0, 12], [5, 6]] : [[0, 10], [0, 6], [6, 1], [12, 6], [12, 10], [6, 5]];
+  pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill();
+  return {image: c, repeat: 'repeat'};
+}
 const R = {};
 
 /* Waterfall: cầu nối giữa 2 mức (LN kỳ trước → kỳ này, KH → thực tế) */
@@ -222,10 +231,25 @@ R.trend = {chart(b, ctx) {
   const below = goodUp ? css('negkey') : css('poskey'), above = goodUp ? css('poskey') : css('negkey');
   const series = [], hidden = {type: 'line', symbol: 'none', lineStyle: {opacity: 0}, silent: true, tooltip: {show: false}, z: 1};
   if (P && b.gap !== false) {
-    const ok = i => A[i] !== null && P[i] !== null;
-    series.push(Object.assign({}, hidden, {stack: 'gap', data: pt(A.map((a, i) => ok(i) ? Math.min(a, P[i]) : null))}),
-      Object.assign({}, hidden, {stack: 'gap', data: pt(A.map((a, i) => ok(i) ? Math.max(P[i] - a, 0) : null)), areaStyle: {color: below, opacity: 0.16}}),
-      Object.assign({}, hidden, {stack: 'gap', data: pt(A.map((a, i) => ok(i) ? Math.max(a - P[i], 0) : null)), areaStyle: {color: above, opacity: 0.16}}));
+    /* Vùng chênh vẽ chính xác tới điểm cắt: phần thuận lợi = chevron xanh hướng lên; phần bất lợi = rỗng, viền KH nét đứt đỏ */
+    const ok = i => A[i] !== null && P[i] !== null, fav = v => goodUp ? v > 0 : v < 0;
+    const xv = i => isTime ? +new Date(X[i]) : i, pat = chevron('up'), red = css('negkey');
+    const rows = []; for (let i = 0; i < X.length - 1; i++) if (ok(i) && ok(i + 1)) rows.push([xv(i), A[i], P[i], i]);
+    series.push({type: 'custom', silent: true, tooltip: {show: false}, z: 3, data: rows, encode: {x: 0, y: [1, 2]},
+      renderItem(p, api) {
+        const i = api.value(3), d0 = A[i] - P[i], d1 = A[i + 1] - P[i + 1];
+        const a0 = api.coord([xv(i), A[i]]), a1 = api.coord([xv(i + 1), A[i + 1]]), p0 = api.coord([xv(i), P[i]]), p1 = api.coord([xv(i + 1), P[i + 1]]);
+        const kids = [], area = pts => kids.push({type: 'polygon', shape: {points: pts}, style: {fill: pat, opacity: 0.85}});
+        const dash = (u, v) => kids.push({type: 'line', shape: {x1: u[0], y1: u[1], x2: v[0], y2: v[1]}, style: {stroke: red, lineWidth: 2, lineDash: [5, 4]}});
+        const lerp = (u, v, t) => [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t];
+        if (fav(d0) === fav(d1) && (d0 !== 0 || d1 !== 0) && !(d0 * d1 < 0)) {
+          if (fav(d0) || fav(d1)) area([a0, a1, p1, p0]); else dash(p0, p1);
+        } else if (d0 * d1 < 0) {
+          const t = d0 / (d0 - d1), c = lerp(a0, a1, t), cp = lerp(p0, p1, t);
+          if (fav(d0)) { area([a0, c, p0]); dash(cp, p1); } else { dash(p0, cp); area([c, a1, p1]); }
+        } else { if (fav(d0) || fav(d1)) area([a0, a1, p1, p0]); else if (d0 !== 0 || d1 !== 0) dash(p0, p1); }
+        return {type: 'group', children: kids};
+      }});
   }
   let FD = null;
   if (F && F.data) {
@@ -408,16 +432,39 @@ R.bar = {
     const rad = horiz ? [0, 4, 4, 0] : [4, 4, 0, 0], pos = horiz ? 'right' : 'top';
     const series = [];
     if (style === 'gap' && hasT) {
-      /* Hụt: khung nét đứt đỏ, ruột rỗng (phần "còn thiếu"). Vượt: nền xanh nhạt có sọc chéo. */
+      /* Hụt: khung nét đứt đỏ, ruột rỗng (phần "còn thiếu"). Vượt: chevron xanh theo chiều tăng. */
       const badSt = {color: 'rgba(0,0,0,0)', borderColor: css('negkey'), borderType: 'dashed', borderWidth: 1.5, borderRadius: rad};
-      const goodSt = {color: css('pos'), borderRadius: rad, decal: {symbol: 'rect', symbolSize: 1, color: css('poskey'), dashArrayX: [1, 0], dashArrayY: [2, 4], rotation: -Math.PI / 4}};
-      series.push({name: 'Thực tế', type: 'bar', stack: 'g', barMaxWidth: 40, data: C.map(x => ({value: Math.min(x.v, x.t ?? x.v), itemStyle: {color: css('muted')}}))},
-        {name: 'Dưới mục tiêu', type: 'bar', stack: 'g', barMaxWidth: 40, data: C.map(x => x.t !== null && x.v < x.t ? x.t - x.v : 0),
+      const goodSt = {color: css('pos'), borderRadius: rad};
+      const fav = x => x.t !== null && (goodUp ? x.v > x.t : x.v < x.t), chevC = css('poskey');
+      series.push({name: 'Thực tế', type: 'bar', stack: 'g', barWidth: '60%', barMaxWidth: 40, data: C.map(x => ({value: Math.min(x.v, x.t ?? x.v), itemStyle: {color: css('muted')}}))},
+        {name: 'Dưới mục tiêu', type: 'bar', stack: 'g', barWidth: '60%', barMaxWidth: 40, data: C.map(x => { const v = x.t !== null && x.v < x.t ? x.t - x.v : 0; return v ? v : {value: 0, itemStyle: {borderWidth: 0}}; }),
           itemStyle: goodUp ? badSt : goodSt,
           label: {show: true, position: pos, color: goodUp ? css('bad') : css('good'), fontWeight: 600, formatter: p => p.value ? sg(-p.value, d) : ''}},
-        {name: 'Trên mục tiêu', type: 'bar', stack: 'g', barMaxWidth: 40, data: C.map(x => x.t !== null && x.v > x.t ? x.v - x.t : 0),
+        {name: 'Trên mục tiêu', type: 'bar', stack: 'g', barWidth: '60%', barMaxWidth: 40, data: C.map(x => { const v = x.t !== null && x.v > x.t ? x.v - x.t : 0; return v ? v : {value: 0, itemStyle: {borderWidth: 0}}; }),
           itemStyle: goodUp ? goodSt : badSt,
           label: {show: true, position: pos, color: goodUp ? css('good') : css('bad'), fontWeight: 600, formatter: p => p.value ? sg(p.value, d) : ''}});
+      /* Chevron đặc nối đuôi theo chiều tăng, vẽ đúng trong phần thuận lợi */
+      series.push({type: 'custom', silent: true, z: 5, tooltip: {show: false},
+        data: C.map((x, i) => fav(x) ? (horiz ? [Math.min(x.v, x.t), i, Math.max(x.v, x.t)] : [i, Math.min(x.v, x.t), Math.max(x.v, x.t)]) : (horiz ? [0, i, 0] : [i, 0, 0])),
+        encode: horiz ? {x: [0, 2], y: 1} : {x: 0, y: [1, 2]},
+        renderItem(p, api) {
+          if (api.value(0) === api.value(2) && horiz || !horiz && api.value(1) === api.value(2)) return;
+          const band = horiz ? api.size([0, 1])[1] : api.size([1, 0])[0], bw = Math.min(40, band * 0.6);
+          const a = horiz ? api.coord([api.value(0), api.value(1)]) : api.coord([api.value(0), api.value(1)]);
+          const z = horiz ? api.coord([api.value(2), api.value(1)]) : api.coord([api.value(0), api.value(2)]);
+          const k = bw * 0.42, t = Math.max(2.5, bw * 0.2), step = t + Math.max(2, bw * 0.12), kids = [];
+          let clip;
+          if (horiz) {
+            const x0 = Math.min(a[0], z[0]), x1 = Math.max(a[0], z[0]), top = a[1] - bw / 2, bot = a[1] + bw / 2, mid = a[1];
+            clip = {type: 'rect', shape: {x: x0, y: top, width: x1 - x0, height: bw}};
+            for (let x = x0 - k; x < x1; x += step) kids.push({type: 'polygon', shape: {points: [[x, top], [x + t, top], [x + t + k, mid], [x + t, bot], [x, bot], [x + k, mid]]}, style: {fill: chevC}});
+          } else {
+            const y0 = Math.max(a[1], z[1]), y1 = Math.min(a[1], z[1]), l = a[0] - bw / 2, r = a[0] + bw / 2, mid = a[0];
+            clip = {type: 'rect', shape: {x: l, y: y1, width: bw, height: y0 - y1}};
+            for (let y = y0 + k; y > y1; y -= step) kids.push({type: 'polygon', shape: {points: [[l, y], [l, y - t], [mid, y - t - k], [r, y - t], [r, y], [mid, y - k]]}, style: {fill: chevC}});
+          }
+          return {type: 'group', children: kids, clipPath: clip};
+        }});
     } else {
       const colorFor = x => hi.size ? (hi.has(x.c) ? css('accent') : css('muted'))
         : hasT ? ((x.v >= x.t) === goodUp ? css('accent') : css('muted'))

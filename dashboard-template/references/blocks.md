@@ -105,7 +105,7 @@ Mũi tên ▲/▼ và màu xanh/đỏ được tính tự động từ dấu c�
  "forecast": {"data": [null, null, 60, 61], "lower": [], "upper": [], "lower2": [], "upper2": []}}
 ```
 - `xType: "time"` khi `x` là ngày (`"2026-03-01"`): khoảng cách theo thời gian thật, nhãn dạng T3, 2026…
-- `plan`: đường KH nét đứt; vùng hụt/vượt giữa thực tế và KH được tô tự động (`gap: false` để tắt). Nhãn cuối đường ghi mức hụt/vượt và %.
+- `plan`: đường KH nét đứt. Vùng chênh vẽ chính xác tới điểm cắt: đoạn thuận lợi tô chevron xanh hướng lên, đoạn bất lợi để rỗng và KH đổi sang nét đứt đỏ (`gap: false` để tắt). Nhãn cuối đường ghi mức hụt/vượt và %.
 - `good: "down"` cho chỉ số càng thấp càng tốt (chi phí, nợ xấu): màu hụt/vượt sẽ đảo lại.
 - `events`: có `to` thì tô một dải, không có `to` thì kẻ một vạch dọc.
 - `forecast.data`: để `null` ở các kỳ đã có thực tế. `lower`/`upper` là dải tin cậy trong (vd 80%), `lower2`/`upper2` là dải ngoài (vd 95%).
@@ -137,7 +137,7 @@ Mũi tên ▲/▼ và màu xanh/đỏ được tính tự động từ dấu c�
 {"type": "bar", "title": "...", "categories": ["A", "B"], "values": [12.4, 6.1],
  "target": [11, 9], "targetName": "KH", "style": "gap", "sort": "desc", "highlight": ["B"], "good": "up"}
 ```
-- Có `target` (một số hoặc mảng theo từng mục): mặc định `style: "gap"`. Phần đạt tới mục tiêu để xám, phần vượt là nền xanh nhạt có sọc chéo, phần hụt là khung nét đứt đỏ để rỗng (phần còn thiếu), kèm nhãn ±.
+- Có `target` (một số hoặc mảng theo từng mục): mặc định `style: "gap"`. Phần đạt tới mục tiêu để xám, phần thuận lợi là nền xanh nhạt với chevron đặc nối đuôi theo chiều tăng, phần bất lợi là khung nét đứt đỏ để rỗng (phần còn thiếu), kèm nhãn ±.
 - `style: "highlight"` + `target`: cột đạt mục tiêu tô màu nhấn, cột chưa đạt để xám, kẻ đường mục tiêu.
 - Không có `target`: tô các mục trong `highlight`, còn lại xám. Không `highlight` thì một màu; số âm tô đỏ.
 - Tự chuyển sang thanh ngang khi có hơn 6 mục hoặc nhãn dài (ép bằng `horizontal`).
