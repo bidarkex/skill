@@ -22,6 +22,7 @@ Mỗi dashboard được dựng từ một file spec JSON. Trang có các **ph�
 | Trước/sau một thay đổi chính sách, theo từng đối tượng? | `dumbbell` | `good` để tô hướng tốt/xấu |
 | Phân bố đánh giá tốt–xấu (khảo sát, nhóm nợ)? | `diverging` | Mức xấu sang trái, tốt sang phải |
 | Kênh/sản phẩm nằm ở đâu trên 2 tiêu chí (volume × biên)? | `quadrant` | Bắt buộc đặt tên 4 vùng |
+| Ngưỡng hoà vốn đổi thế nào khi đổi giả định (FTP, chi phí, phí)? | `quadrant` + `inputs` | Ngưỡng tính bằng `ySplitExpr` |
 | Ma trận 2 chiều (kênh × tháng, cohort × MOB)? | `heatmap` | Tổng ở biên; cohort thì `totals: false` |
 | Cơ cấu thu nhập – chi phí – lãi ròng theo kỳ? | `stacked` có số âm | Thu nhập trên 0, chi phí dưới 0, đường ròng |
 | Cơ cấu/tỷ trọng thay đổi thế nào? | `stacked` (+ `percent: true`) | Tối đa 5 thành phần |
@@ -171,6 +172,21 @@ Mũi tên ▲/▼ và màu xanh/đỏ được tính tự động từ dấu c�
 - `size`: tuỳ chọn, vẽ dạng bong bóng (diện tích tỉ lệ với giá trị).
 - `tones`: `good` / `bad` / `warn` / `neutral` / `none` cho màu nền từng vùng.
 
+**Ô nhập giả định (kịch bản what-if).** Dùng khi ngưỡng chia phụ thuộc giả định người xem muốn thử (giá vốn FTP, chi phí acquisition, phí…). Đổi số trong ô thì chart vẽ lại ngay, không cần build lại.
+```json
+{"type": "quadrant", "...": "...",
+ "inputs": [{"key": "ftp", "label": "Chênh FTP CASA", "unit": "%/năm", "value": 3.0, "step": 0.1},
+            {"key": "acq", "label": "Chi phí acquisition/thẻ", "unit": "nghìn đ", "value": 45, "step": 5}],
+ "ySplitExpr": "(acq + 40 - 25) / (ftp * 10)", "ySplitLabel": "Hoà vốn",
+ "labelExpr": "y * ftp * 10 + 25 - acq - 40", "labelDecimals": 0, "labelUnit": ""}
+```
+- `inputs`: tối đa 4–5 ô. `key` chỉ gồm chữ, số, gạch dưới; `value` là giá trị mặc định.
+- `ySplitExpr` / `xSplitExpr`: công thức tính ngưỡng chia từ các `key`. Ghi đè `ySplit` / `xSplit` (vẫn nên đặt `ySplit` bằng giá trị mặc định để đọc spec dễ hơn).
+- `ySplitLabel`: nhãn in trên đường ngưỡng ngang kèm giá trị, vd "Hoà vốn 2,0".
+- `labelExpr`: số in cạnh tên mỗi điểm, dùng được `x`, `y` của điểm và các `key`. `labelDecimals`, `labelUnit` để định dạng.
+- Công thức chỉ được dùng tên biến, số, `+ - * /` và ngoặc; script build báo lỗi nếu dùng biến chưa khai báo.
+- KPI và thông điệp chính **không** đổi theo ô nhập: tính theo giá trị mặc định, và ghi rõ điều này trong `details`.
+
 ### `heatmap`: ma trận 2 chiều
 ```json
 {"type": "heatmap", "title": "...", "rows": [], "cols": [], "values": [[]],
@@ -220,4 +236,5 @@ Mũi tên ▲/▼ và màu xanh/đỏ được tính tự động từ dấu c�
 
 ## 5. Nhật ký thư viện
 
+- v2 (12/2026): `quadrant` có ô nhập giả định (`inputs`, `ySplitExpr`, `xSplitExpr`, `labelExpr`). Sửa lỗi `heatmap` với `format: "num"` lấy nhầm số thập phân của biên cho các ô.
 - v1 (12/2026): waterfall, trend (kế hoạch, mục tiêu, sự kiện, dự báo, hồi phục, kỳ dở dang), lines, small_multiples, bar, dumbbell, diverging, quadrant, heatmap, stacked, iconarray, table, echarts. KPI có sparkline và mốc so sánh thứ hai.
