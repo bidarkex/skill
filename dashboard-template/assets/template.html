@@ -408,13 +408,15 @@ R.bar = {
     const rad = horiz ? [0, 4, 4, 0] : [4, 4, 0, 0], pos = horiz ? 'right' : 'top';
     const series = [];
     if (style === 'gap' && hasT) {
-      const badC = css('negkey'), goodC = css('poskey');
+      /* Hụt: khung nét đứt đỏ, ruột rỗng (phần "còn thiếu"). Vượt: nền xanh nhạt có sọc chéo. */
+      const badSt = {color: 'rgba(0,0,0,0)', borderColor: css('negkey'), borderType: 'dashed', borderWidth: 1.5, borderRadius: rad};
+      const goodSt = {color: css('pos'), borderRadius: rad, decal: {symbol: 'rect', symbolSize: 1, color: css('poskey'), dashArrayX: [1, 0], dashArrayY: [2, 4], rotation: -Math.PI / 4}};
       series.push({name: 'Thực tế', type: 'bar', stack: 'g', barMaxWidth: 40, data: C.map(x => ({value: Math.min(x.v, x.t ?? x.v), itemStyle: {color: css('muted')}}))},
         {name: 'Dưới mục tiêu', type: 'bar', stack: 'g', barMaxWidth: 40, data: C.map(x => x.t !== null && x.v < x.t ? x.t - x.v : 0),
-          itemStyle: {color: goodUp ? badC : goodC, borderRadius: rad, opacity: 0.85},
+          itemStyle: goodUp ? badSt : goodSt,
           label: {show: true, position: pos, color: goodUp ? css('bad') : css('good'), fontWeight: 600, formatter: p => p.value ? sg(-p.value, d) : ''}},
         {name: 'Trên mục tiêu', type: 'bar', stack: 'g', barMaxWidth: 40, data: C.map(x => x.t !== null && x.v > x.t ? x.v - x.t : 0),
-          itemStyle: {color: goodUp ? goodC : badC, borderRadius: rad},
+          itemStyle: goodUp ? goodSt : badSt,
           label: {show: true, position: pos, color: goodUp ? css('good') : css('bad'), fontWeight: 600, formatter: p => p.value ? sg(p.value, d) : ''}});
     } else {
       const colorFor = x => hi.size ? (hi.has(x.c) ? css('accent') : css('muted'))

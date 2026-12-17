@@ -137,7 +137,7 @@ Mũi tên ▲/▼ và màu xanh/đỏ được tính tự động từ dấu c�
 {"type": "bar", "title": "...", "categories": ["A", "B"], "values": [12.4, 6.1],
  "target": [11, 9], "targetName": "KH", "style": "gap", "sort": "desc", "highlight": ["B"], "good": "up"}
 ```
-- Có `target` (một số hoặc mảng theo từng mục): mặc định `style: "gap"`. Phần đạt tới mục tiêu để xám, phần vượt tô xanh, phần hụt tô đỏ, kèm nhãn ±.
+- Có `target` (một số hoặc mảng theo từng mục): mặc định `style: "gap"`. Phần đạt tới mục tiêu để xám, phần vượt là nền xanh nhạt có sọc chéo, phần hụt là khung nét đứt đỏ để rỗng (phần còn thiếu), kèm nhãn ±.
 - `style: "highlight"` + `target`: cột đạt mục tiêu tô màu nhấn, cột chưa đạt để xám, kẻ đường mục tiêu.
 - Không có `target`: tô các mục trong `highlight`, còn lại xám. Không `highlight` thì một màu; số âm tô đỏ.
 - Tự chuyển sang thanh ngang khi có hơn 6 mục hoặc nhãn dài (ép bằng `horizontal`).
