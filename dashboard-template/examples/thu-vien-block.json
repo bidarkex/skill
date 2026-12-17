@@ -1538,6 +1538,87 @@
      }
     ]
    }
+  },
+  {
+   "type": "quadrant",
+   "title": "Chỉ 2/5 kênh kéo được CASA trên mức hoà vốn 2,0 triệu/khách",
+   "subtitle": "Minh hoạ ô nhập giả định · đổi số để dời đường hoà vốn",
+   "xLabel": "Active 90D (%)",
+   "yLabel": "CASA tăng thêm (triệu/khách)",
+   "xSplit": 35,
+   "ySplit": 2.0,
+   "inputs": [
+    {
+     "key": "ftp",
+     "label": "Chênh FTP CASA",
+     "unit": "%/năm",
+     "value": 3.0,
+     "step": 0.1
+    },
+    {
+     "key": "acq",
+     "label": "Chi phí acquisition/thẻ",
+     "unit": "nghìn đ",
+     "value": 45,
+     "step": 5
+    },
+    {
+     "key": "opex",
+     "label": "Vận hành/thẻ/năm",
+     "unit": "nghìn đ",
+     "value": 40,
+     "step": 5
+    },
+    {
+     "key": "fee",
+     "label": "Phí thu/thẻ/năm",
+     "unit": "nghìn đ",
+     "value": 25,
+     "step": 5
+    }
+   ],
+   "ySplitExpr": "(acq + opex - fee) / (ftp * 10)",
+   "ySplitLabel": "Hoà vốn",
+   "labelExpr": "y * ftp * 10 + fee - acq - opex",
+   "labelDecimals": 0,
+   "quadrants": {
+    "tl": "Kéo CASA, ít dùng thẻ",
+    "tr": "Giữ và mở rộng",
+    "bl": "Cân nhắc cắt",
+    "br": "Dùng thẻ, không kéo CASA"
+   },
+   "points": [
+    {
+     "name": "Kênh A",
+     "x": 46,
+     "y": 2.9,
+     "size": 34
+    },
+    {
+     "name": "Kênh B",
+     "x": 28,
+     "y": 0.1,
+     "size": 32
+    },
+    {
+     "name": "Kênh C",
+     "x": 52,
+     "y": 2.2,
+     "size": 26
+    },
+    {
+     "name": "Kênh D",
+     "x": 19,
+     "y": 0.1,
+     "size": 21
+    }
+   ],
+   "highlight": [
+    "Kênh B",
+    "Kênh D"
+   ],
+   "highlightTone": "bad",
+   "sizeLabel": "Số thẻ (nghìn)"
   }
  ],
  "details": [

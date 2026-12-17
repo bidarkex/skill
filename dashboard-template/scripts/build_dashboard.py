@@ -11,6 +11,7 @@ Mặc định thư viện ECharts được nhúng thẳng vào file, nên file m
 Chỉ dùng thư viện chuẩn của Python.
 """
 import argparse
+import re
 import json
 import sys
 from pathlib import Path
@@ -146,6 +147,28 @@ def _check_block(t, b, tag, errors, warns):
                 break
         if not b.get("quadrants"):
             warns.append(f"{tag}: chưa đặt tên 4 vùng (quadrants); tên vùng là thông điệp của chart.")
+        ins = b.get("inputs") or []
+        keys = set()
+        for i in ins:
+            if not (i.get("key") and i.get("label") and _num(i.get("value"))):
+                errors.append(f"{tag}: mỗi ô nhập cần 'key', 'label', 'value' là số.")
+                break
+            if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", str(i["key"])):
+                errors.append(f"{tag}: key ô nhập '{i['key']}' chỉ được gồm chữ, số, gạch dưới.")
+            keys.add(i["key"])
+        if len(ins) > 5:
+            warns.append(f"{tag}: có {len(ins)} ô nhập; nên tối đa 4–5 giả định chính.")
+        for f, allowed in (("ySplitExpr", keys), ("xSplitExpr", keys), ("labelExpr", keys | {"x", "y"})):
+            e = b.get(f)
+            if not e:
+                continue
+            if not re.fullmatch(r"[A-Za-z0-9_ .+\-*/()]*", e):
+                errors.append(f"{tag}: {f} chỉ được dùng tên biến, số, + - * / và ngoặc.")
+            unk = set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", e)) - allowed
+            if unk:
+                errors.append(f"{tag}: {f} dùng biến chưa khai báo: {', '.join(sorted(unk))}.")
+        if (b.get("ySplitExpr") or b.get("xSplitExpr") or b.get("labelExpr")) and not ins:
+            warns.append(f"{tag}: có công thức nhưng không có ô nhập (inputs).")
     elif t == "heatmap":
         _same_len(tag, "values", b["values"], len(b["rows"]), errors)
         for r in b["values"]:

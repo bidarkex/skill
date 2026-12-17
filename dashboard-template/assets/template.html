@@ -71,6 +71,10 @@ header p{margin:0;color:var(--ink2);font-size:15px}
 .card .note b{color:var(--ink);font-weight:600}
 .card .err{color:var(--bad);font-size:14px}
 .chart{width:100%;height:360px}
+.inputs{display:flex;flex-wrap:wrap;gap:10px 16px;margin:6px 0 4px}
+.inputs label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink2)}
+.inputs input{width:120px;font:15px/1.2 inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+.inputs input:focus{outline:2px solid var(--accent);outline-offset:1px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0}
 th{font-weight:600;color:var(--ink2);text-align:left;border-bottom:1px solid var(--axis);padding:6px 10px}
@@ -553,11 +557,14 @@ R.diverging = {
 };
 
 /* Quadrant: ma trận 4 vùng có tên ý nghĩa */
+const inVals = b => Object.fromEntries((b.inputs || []).map(i => [i.key, Number(i.value)]));
+const evalExpr = (expr, vars) => { const k = Object.keys(vars); try { const v = Function(...k, '"use strict";return (' + expr + ')')(...k.map(x => vars[x])); return isFinite(v) ? v : null; } catch (e) { return null; } };
 R.quadrant = {
   h: () => 420,
   chart(b, ctx) {
-    const d = dec(b), Pn = b.points, xs = Pn.map(p => num(p.x)), ys = Pn.map(p => num(p.y));
-    const xS = num(b.xSplit) ?? median(xs), yS = num(b.ySplit) ?? median(ys);
+    const d = dec(b), Pn = b.points, xs = Pn.map(p => num(p.x)), ys = Pn.map(p => num(p.y)), V = inVals(b);
+    const xS = (b.xSplitExpr ? evalExpr(b.xSplitExpr, V) : null) ?? num(b.xSplit) ?? median(xs), yS = (b.ySplitExpr ? evalExpr(b.ySplitExpr, V) : null) ?? num(b.ySplit) ?? median(ys);
+    const lab = (p, i) => b.labelExpr ? (p.name + '  ' + sg(evalExpr(b.labelExpr, Object.assign({x: xs[i], y: ys[i]}, p.vars || {}, V)), b.labelDecimals ?? 0) + (b.labelUnit ? ' ' + b.labelUnit : '')) : p.name;
     const [x0, x1] = niceBounds(Math.min(...xs, xS), Math.max(...xs, xS), true);
     const [y0, y1] = niceBounds(Math.min(...ys, yS), Math.max(...ys, yS), true);
     const q = b.quadrants || {}, tone = Object.assign({tl: 'neutral', tr: 'good', bl: 'bad', br: 'warn'}, b.tones || {});
@@ -576,8 +583,8 @@ R.quadrant = {
         data: Pn.map((p, i) => ({name: p.name, value: [xs[i], ys[i]], symbolSize: smax && sizes[i] !== null ? 10 + 30 * Math.sqrt(sizes[i] / smax) : 13,
           itemStyle: {color: hi.has(String(p.name)) ? hc : css('total'), borderColor: css('card'), borderWidth: 2},
           label: {position: xs[i] > x0 + (x1 - x0) * 0.72 ? 'left' : 'right', color: hi.has(String(p.name)) ? hl : css('ink'), fontWeight: hi.has(String(p.name)) ? 650 : 400}})),
-        label: {show: true, position: 'right', fontSize: 13, formatter: p => p.data.name}, labelLayout: {moveOverlap: 'shiftY'},
-        markLine: {silent: true, symbol: 'none', label: {show: false}, lineStyle: {color: css('axis'), type: 'dashed'}, data: [{xAxis: xS}, {yAxis: yS}]},
+        label: {show: true, position: 'right', fontSize: 13, formatter: p => lab(Pn[p.dataIndex], p.dataIndex)}, labelLayout: {moveOverlap: 'shiftY'},
+        markLine: {silent: true, symbol: 'none', lineStyle: {color: css('axis'), type: 'dashed'}, data: [{xAxis: xS, label: {show: false}}, {yAxis: yS, label: {show: !!b.ySplitLabel, position: 'insideEndTop', color: css('ink2'), formatter: () => (b.ySplitLabel || '') + ' ' + nf(yS, b.yDecimals ?? d)}}]},
         markArea: {silent: true, label: {color: css('ink2'), fontWeight: 600, fontSize: 13, distance: 8},
           data: [area(q.tl, x0, yS, xS, y1, tone.tl, 'insideTopLeft'), area(q.tr, xS, yS, x1, y1, tone.tr, 'insideTopRight'),
                  area(q.bl, x0, y0, xS, yS, tone.bl, 'insideBottomLeft'), area(q.br, xS, y0, x1, yS, tone.br, 'insideBottomRight')]}}]
@@ -606,9 +613,9 @@ R.heatmap = {
     const cellTxt = v => strong(v) ? (dark ? '#0e0f11' : '#ffffff') : css('ink');
     const data = [];
     V.forEach((r, i) => r.forEach((v, j) => { if (v !== null) data.push({value: [j, i, v], label: {color: cellTxt(v)}}); }));
-    const fmtOf = f => f === 'pct' ? v => nf(v, d) + '%' : f === 'num' ? v => nf(v, b.totalsDecimals ?? d) : null;
-    const fmt = fmtOf(b.format) || (v => nf(v, d));
-    const fmtCol = fmtOf(b.colFormat) || fmt, fmtRow = fmtOf(b.rowFormat) || fmt;
+    const fmtOf = (f, dd) => f === 'pct' ? v => nf(v, dd) + '%' : f === 'num' ? v => nf(v, dd) : null;
+    const fmt = fmtOf(b.format, d) || (v => nf(v, d));
+    const td = b.totalsDecimals ?? d, fmtCol = fmtOf(b.colFormat, td) || fmtOf(b.format, td) || fmt, fmtRow = fmtOf(b.rowFormat, td) || fmtOf(b.format, td) || fmt;
     const grid = [{left: labW, right: rightW, top, bottom}],
       xAxis = [ax({type: 'category', data: Cl, splitLine: {show: false}, axisLine: {show: false}, gridIndex: 0, axisLabel: {color: css('ink2'), fontSize: 12, interval: 0, hideOverlap: true}})],
       yAxis = [ax({type: 'category', data: Rw, inverse: true, splitLine: {show: false}, axisLine: {show: false}, gridIndex: 0})];
@@ -778,9 +785,16 @@ function renderBlocks() {
       if (!r) throw new Error(`chưa có block "${b.type}" trong thư viện`);
       if (r.html) { card.append(r.html(b)); continue; }
       if (!window.echarts) throw new Error('không tải được thư viện biểu đồ');
+      let ib = null;
+      if (Array.isArray(b.inputs) && b.inputs.length) { ib = el('div', 'inputs'); card.append(ib); }
       const div = el('div', 'chart'); card.append(div);
       const w = div.clientWidth || 600; div.style.height = (b.height || (r.h ? r.h(b, w) : 360)) + 'px';
       const c = echarts.init(div, null, {renderer: 'svg'}); c.setOption(r.chart(b, {w})); charts.push(c);
+      if (ib) b.inputs.forEach(inp => {
+        const lb = el('label', '', inp.label + (inp.unit ? ' (' + inp.unit + ')' : '')), f = el('input');
+        f.type = 'number'; f.id = 'in-' + inp.key; f.step = inp.step ?? 'any'; f.value = inp.value; f.inputMode = 'decimal';
+        f.addEventListener('input', () => { const v = parseFloat(f.value); if (!isFinite(v)) return; inp.value = v; c.setOption(r.chart(b, {w: div.clientWidth || w}), true); });
+        lb.append(f); ib.append(lb); });
     } catch (e) { card.append(el('p', 'err', 'Lỗi block: ' + e.message)); }
   }
   lastW = wrap.clientWidth;
