@@ -1,0 +1,234 @@
+{
+ "title": "Lợi nhuận thẻ tín dụng – Tháng 11/2026",
+ "subtitle": "So với tháng 10/2026 và kế hoạch năm · Đơn vị: tỷ đồng",
+ "sample": true,
+ "unit": "tỷ",
+ "decimals": 1,
+ "message": [
+  "LNTT tháng 11 đạt 48,2 tỷ, giảm 12,0 tỷ so với tháng trước; luỹ kế hụt kế hoạch 47,6 tỷ (−7,0%).",
+  "Nguyên nhân chính: chi phí rủi ro (−9,5) và marketing kênh Telesales/TMĐT (−7,0).",
+  "Đề xuất: rà soát chi phí bán hàng 2 kênh này trước Q1/2027."
+ ],
+ "kpis": [
+  {
+   "label": "LNTT tháng",
+   "value": 48.2,
+   "unit": "tỷ",
+   "delta": -12.0,
+   "vs": "vs T10",
+   "good": "up",
+   "spark": [
+    58,
+    59,
+    61,
+    60,
+    62,
+    61,
+    55,
+    54,
+    56,
+    60.2,
+    48.2
+   ],
+   "delta2": -13.8,
+   "vs2": "vs KH tháng"
+  },
+  {
+   "label": "Doanh thu thuần",
+   "value": 182.5,
+   "unit": "tỷ",
+   "delta": 14.0,
+   "vs": "vs T10",
+   "good": "up"
+  },
+  {
+   "label": "Chi phí rủi ro",
+   "value": 61.3,
+   "unit": "tỷ",
+   "delta": 9.5,
+   "vs": "vs T10",
+   "good": "down"
+  },
+  {
+   "label": "LNTT luỹ kế vs KH",
+   "value": -7.0,
+   "unit": "%",
+   "signed": true,
+   "delta": -47.6,
+   "deltaUnit": "tỷ",
+   "vs": "so với KH",
+   "good": "up"
+  }
+ ],
+ "blocks": [
+  {
+   "type": "waterfall",
+   "title": "LNTT giảm 12,0 tỷ: chi phí rủi ro và marketing lấn át phần tăng thu nhập",
+   "issue": "thu nhập +14,0 nhưng chi phí +26,0.",
+   "reason": "nợ nhóm 2 tăng ở danh mục mở mới Q3.",
+   "start": {
+    "label": "LNTT T10",
+    "value": 60.2
+   },
+   "end": {
+    "label": "LNTT T11",
+    "value": 48.2
+   },
+   "steps": [
+    [
+     "Thu lãi",
+     8.5
+    ],
+    [
+     "Phí thường niên",
+     2.1
+    ],
+    [
+     "Phí trao đổi",
+     3.4
+    ],
+    [
+     "Chi phí vốn",
+     -4.0
+    ],
+    [
+     "Chi phí rủi ro",
+     -9.5
+    ],
+    [
+     "Marketing",
+     -7.0
+    ],
+    [
+     "Opex",
+     -5.5
+    ]
+   ],
+   "highlight": [
+    "Chi phí rủi ro",
+    "Marketing"
+   ]
+  },
+  {
+   "type": "trend",
+   "title": "LNTT tháng nằm dưới kế hoạch từ T7, T11 thấp nhất năm",
+   "issue": "khoảng hụt mở rộng từ T7.",
+   "reason": "siết hạn mức làm giảm chi tiêu thẻ.",
+   "x": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8",
+    "T9",
+    "T10",
+    "T11"
+   ],
+   "actual": [
+    58,
+    59,
+    61,
+    60,
+    62,
+    61,
+    55,
+    54,
+    56,
+    60.2,
+    48.2
+   ],
+   "plan": [
+    62,
+    62,
+    62,
+    62,
+    62,
+    62,
+    62,
+    62,
+    62,
+    62,
+    62
+   ],
+   "events": [
+    {
+     "from": "T7",
+     "to": "T8",
+     "label": "Siết hạn mức"
+    }
+   ]
+  },
+  {
+   "type": "quadrant",
+   "title": "Telesales và Đối tác TMĐT: volume lớn nhưng biên dưới ngưỡng",
+   "issue": "2 kênh chiếm 55% thẻ mới, biên ≤ 1,5%.",
+   "reason": "chi phí hoa hồng/thẻ cao, tỷ lệ kích hoạt thấp.",
+   "xLabel": "Thẻ mới (nghìn thẻ)",
+   "yLabel": "Biên LN lifetime (%)",
+   "xSplit": 30,
+   "ySplit": 4,
+   "xDecimals": 0,
+   "quadrants": {
+    "tl": "Đẩy mạnh",
+    "tr": "Mở rộng",
+    "bl": "Cân nhắc cắt",
+    "br": "Tối ưu chi phí"
+   },
+   "points": [
+    {
+     "name": "Chi nhánh",
+     "x": 18,
+     "y": 9.5
+    },
+    {
+     "name": "App ngân hàng",
+     "x": 26,
+     "y": 12
+    },
+    {
+     "name": "Telesales",
+     "x": 42,
+     "y": -2.5
+    },
+    {
+     "name": "Đối tác TMĐT",
+     "x": 52,
+     "y": 1.5
+    },
+    {
+     "name": "Agent",
+     "x": 11,
+     "y": -3.5
+    },
+    {
+     "name": "Liên kết bảo hiểm",
+     "x": 7,
+     "y": 6.5
+    }
+   ],
+   "highlight": [
+    "Telesales",
+    "Đối tác TMĐT"
+   ],
+   "highlightTone": "bad"
+  }
+ ],
+ "details": [
+  [
+   "LNTT",
+   "Lợi nhuận trước thuế, sau phân bổ chi phí vốn và opex."
+  ],
+  [
+   "Biên LN lifetime",
+   "LN dự kiến trọn vòng đời thẻ / doanh thu, theo mô hình pricing."
+  ],
+  [
+   "Ngưỡng biên 4%",
+   "Hurdle rate nội bộ giả định."
+  ]
+ ],
+ "source": "Nguồn: dữ liệu minh hoạ, không phải số thật."
+}

@@ -1,0 +1,3 @@
+__pycache__/
+dashboard-template/**/*.html
+!dashboard-template/assets/template.html

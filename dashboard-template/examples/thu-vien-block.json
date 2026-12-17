@@ -1,0 +1,1550 @@
+{
+ "title": "Thư viện block – dữ liệu minh hoạ",
+ "subtitle": "Mỗi block một kiểu chart, dùng để tham khảo cấu hình · Đơn vị: tỷ đồng",
+ "sample": true,
+ "unit": "tỷ",
+ "decimals": 1,
+ "editor": true,
+ "message": [
+  "Trang này trình bày tất cả block hiện có trong thư viện.",
+  "Số liệu là minh hoạ, không phải số thật."
+ ],
+ "kpis": [
+  {
+   "label": "Dư nợ UPL",
+   "value": 4870,
+   "unit": "tỷ",
+   "decimals": 0,
+   "delta": 3.2,
+   "deltaUnit": "%",
+   "deltaDecimals": 1,
+   "vs": "vs cùng kỳ",
+   "good": "up"
+  },
+  {
+   "label": "Tỷ lệ nợ quá hạn 30+",
+   "value": 3.2,
+   "unit": "%",
+   "delta": 0.4,
+   "deltaUnit": "đ.p.",
+   "vs": "vs T10",
+   "good": "down"
+  },
+  {
+   "label": "Thẻ mới",
+   "value": 156,
+   "unit": "nghìn",
+   "decimals": 0,
+   "delta": 0,
+   "vs": "vs T10",
+   "good": "up"
+  }
+ ],
+ "blocks": [
+  {
+   "type": "trend",
+   "title": "Dư nợ UPL chững lại sau đợt siết tín dụng, dự báo Q1/2027 chỉ tăng nhẹ",
+   "issue": "tăng trưởng gần như dừng từ T7/2026.",
+   "reason": "siết điều kiện duyệt vay.",
+   "x": [
+    "2025-01-01",
+    "2025-02-01",
+    "2025-03-01",
+    "2025-04-01",
+    "2025-05-01",
+    "2025-06-01",
+    "2025-07-01",
+    "2025-08-01",
+    "2025-09-01",
+    "2025-10-01",
+    "2025-11-01",
+    "2025-12-01",
+    "2026-01-01",
+    "2026-02-01",
+    "2026-03-01",
+    "2026-04-01",
+    "2026-05-01",
+    "2026-06-01",
+    "2026-07-01",
+    "2026-08-01",
+    "2026-09-01",
+    "2026-10-01",
+    "2026-11-01",
+    "2026-12-01",
+    "2027-01-01",
+    "2027-02-01",
+    "2027-03-01"
+   ],
+   "xType": "time",
+   "decimals": 0,
+   "actual": [
+    3991.0,
+    4047.0,
+    4131.0,
+    4151.0,
+    4212.0,
+    4229.0,
+    4230.0,
+    4264.0,
+    4252.0,
+    4290.0,
+    4299.0,
+    4340.0,
+    4408.0,
+    4488.0,
+    4518.0,
+    4587.0,
+    4665.0,
+    4728.0,
+    4655.0,
+    4644.0,
+    4663.0,
+    4603.0,
+    4631.0,
+    null,
+    null,
+    null,
+    null
+   ],
+   "target": 5000,
+   "targetName": "Mục tiêu năm",
+   "forecast": {
+    "data": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     4631.0,
+     4661.0,
+     4691.0,
+     4721.0,
+     4751.0
+    ],
+    "lower": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     4631.0,
+     4621.0,
+     4611.0,
+     4601.0,
+     4591.0
+    ],
+    "upper": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     4631.0,
+     4701.0,
+     4771.0,
+     4841.0,
+     4911.0
+    ],
+    "lower2": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     4631.0,
+     4586.0,
+     4541.0,
+     4496.0,
+     4451.0
+    ],
+    "upper2": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     4631.0,
+     4736.0,
+     4841.0,
+     4946.0,
+     5051.0
+    ]
+   },
+   "events": [
+    {
+     "from": "2026-07-01",
+     "to": "2026-09-01",
+     "label": "Siết duyệt vay"
+    },
+    {
+     "from": "2025-09-01",
+     "label": "Gói lãi suất mới"
+    }
+   ]
+  },
+  {
+   "type": "trend",
+   "title": "Chi tiêu thẻ mất 3 tháng để lấy lại đỉnh sau sự cố T5/25; đợt sụt từ T9/26 chưa hồi phục",
+   "subtitle": "Doanh số chi tiêu thẻ tín dụng · tỷ đồng · T1/2025–T11/2026",
+   "decimals": 0,
+   "x": [
+    "T1/25",
+    "T2/25",
+    "T3/25",
+    "T4/25",
+    "T5/25",
+    "T6/25",
+    "T7/25",
+    "T8/25",
+    "T9/25",
+    "T10/25",
+    "T11/25",
+    "T12/25",
+    "T1/26",
+    "T2/26",
+    "T3/26",
+    "T4/26",
+    "T5/26",
+    "T6/26",
+    "T7/26",
+    "T8/26",
+    "T9/26",
+    "T10/26",
+    "T11/26"
+   ],
+   "actual": [
+    3240.0,
+    3283.0,
+    3327.0,
+    3374.0,
+    3157.0,
+    3273.0,
+    3402.0,
+    3529.0,
+    3576.0,
+    3617.0,
+    3663.0,
+    3693.0,
+    3731.0,
+    3764.0,
+    3803.0,
+    3842.0,
+    3870.0,
+    3903.0,
+    3936.0,
+    3982.0,
+    3786.0,
+    3847.0,
+    3841.0
+   ],
+   "recovery": true,
+   "periodName": "tháng",
+   "partial": true,
+   "partialLabel": "chưa đủ kỳ (T+2)",
+   "events": [
+    {
+     "from": "T5/25",
+     "label": "Sự cố hệ thống"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "title": "Chi tiêu thẻ 2026 đạt đỉnh sớm hơn 2022 do Tết rơi vào tháng 2",
+   "decimals": 0,
+   "x": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8",
+    "T9",
+    "T10",
+    "T11",
+    "T12"
+   ],
+   "series": [
+    {
+     "name": "2022",
+     "data": [
+      5803.0,
+      4431.0,
+      4472.0,
+      4459.0,
+      4421.0,
+      4146.0,
+      4046.0,
+      3932.0,
+      3843.0,
+      3917.0,
+      3959.0,
+      4126.0
+     ]
+    },
+    {
+     "name": "2023",
+     "data": [
+      6340.0,
+      4952.0,
+      4955.0,
+      4885.0,
+      4800.0,
+      4591.0,
+      4379.0,
+      4335.0,
+      4269.0,
+      4234.0,
+      4430.0,
+      4605.0
+     ]
+    },
+    {
+     "name": "2024",
+     "data": [
+      5381.0,
+      7285.0,
+      5465.0,
+      5551.0,
+      5226.0,
+      5083.0,
+      4948.0,
+      4676.0,
+      4690.0,
+      4653.0,
+      4930.0,
+      5154.0
+     ]
+    },
+    {
+     "name": "2025",
+     "data": [
+      7800.0,
+      6072.0,
+      6006.0,
+      6032.0,
+      5845.0,
+      5618.0,
+      5366.0,
+      5288.0,
+      5252.0,
+      5206.0,
+      5413.0,
+      5502.0
+     ]
+    },
+    {
+     "name": "2026",
+     "data": [
+      6393.0,
+      8694.0,
+      6708.0,
+      6601.0,
+      6291.0,
+      6072.0,
+      5897.0,
+      5561.0,
+      5603.0,
+      5596.0,
+      5763.0,
+      null
+     ]
+    }
+   ],
+   "highlight": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "type": "lines",
+   "title": "Tỷ lệ kích hoạt của 12 đợt campaign: trung vị đạt 70% sau 7 tuần",
+   "unit": "%",
+   "x": [
+    "Tuần 1",
+    "Tuần 2",
+    "Tuần 3",
+    "Tuần 4",
+    "Tuần 5",
+    "Tuần 6",
+    "Tuần 7",
+    "Tuần 8"
+   ],
+   "series": [
+    {
+     "name": "Đợt 1",
+     "data": [
+      18.8,
+      18.8,
+      29.5,
+      40.5,
+      56.2,
+      54.1,
+      68.3,
+      78.7
+     ]
+    },
+    {
+     "name": "Đợt 2",
+     "data": [
+      22.4,
+      30.5,
+      40.1,
+      40.9,
+      51.8,
+      60.0,
+      76.4,
+      86.4
+     ]
+    },
+    {
+     "name": "Đợt 3",
+     "data": [
+      14.1,
+      23.5,
+      33.2,
+      42.3,
+      54.8,
+      65.2,
+      69.7,
+      75.1
+     ]
+    },
+    {
+     "name": "Đợt 4",
+     "data": [
+      11.9,
+      20.2,
+      31.9,
+      46.3,
+      51.7,
+      58.2,
+      68.6,
+      78.5
+     ]
+    },
+    {
+     "name": "Đợt 5",
+     "data": [
+      8.8,
+      29.6,
+      36.9,
+      47.2,
+      55.2,
+      58.5,
+      67.6,
+      72.4
+     ]
+    },
+    {
+     "name": "Đợt 6",
+     "data": [
+      18.9,
+      19.9,
+      28.9,
+      39.9,
+      48.3,
+      59.8,
+      64.7,
+      73.0
+     ]
+    },
+    {
+     "name": "Đợt 7",
+     "data": [
+      14.1,
+      22.4,
+      35.1,
+      39.4,
+      60.2,
+      65.6,
+      68.1,
+      78.5
+     ]
+    },
+    {
+     "name": "Đợt 8",
+     "data": [
+      10.9,
+      20.1,
+      25.7,
+      44.9,
+      55.9,
+      57.5,
+      66.8,
+      70.2
+     ]
+    },
+    {
+     "name": "Đợt 9",
+     "data": [
+      9.4,
+      21.8,
+      29.7,
+      46.6,
+      46.3,
+      53.3,
+      75.3,
+      78.4
+     ]
+    },
+    {
+     "name": "Đợt 10",
+     "data": [
+      12.1,
+      26.6,
+      28.4,
+      44.4,
+      59.7,
+      67.1,
+      73.7,
+      76.7
+     ]
+    },
+    {
+     "name": "Đợt 11",
+     "data": [
+      17.1,
+      23.3,
+      40.8,
+      46.5,
+      58.9,
+      61.6,
+      69.1,
+      86.4
+     ]
+    },
+    {
+     "name": "Đợt 12",
+     "data": [
+      19.8,
+      26.9,
+      35.3,
+      44.5,
+      52.4,
+      54.2,
+      67.2,
+      74.0
+     ]
+    }
+   ],
+   "band": true,
+   "size": "half"
+  },
+  {
+   "type": "lines",
+   "title": "Chi phí vốn vượt thu nhập lãi từ T8",
+   "x": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8",
+    "T9",
+    "T10",
+    "T11"
+   ],
+   "series": [
+    {
+     "name": "Thu nhập lãi",
+     "data": [
+      52,
+      53,
+      53.5,
+      54,
+      54,
+      54.2,
+      54.5,
+      54.3,
+      54.1,
+      54,
+      53.8
+     ]
+    },
+    {
+     "name": "Chi phí vốn",
+     "data": [
+      40,
+      42,
+      44,
+      46.5,
+      48.5,
+      50.5,
+      53,
+      55.2,
+      56.9,
+      58,
+      59.5
+     ]
+    }
+   ],
+   "fillBetween": [
+    "Thu nhập lãi",
+    "Chi phí vốn"
+   ],
+   "size": "half"
+  },
+  {
+   "type": "small_multiples",
+   "title": "Đối tác TMĐT là kênh duy nhất tăng đều cả năm",
+   "x": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8",
+    "T9",
+    "T10",
+    "T11",
+    "T12"
+   ],
+   "series": [
+    {
+     "name": "Chi nhánh",
+     "data": [
+      12.5,
+      13.1,
+      14.6,
+      15.1,
+      17.3,
+      18.9,
+      17.4,
+      19.9,
+      20.7,
+      21.1,
+      19.3,
+      19.2
+     ]
+    },
+    {
+     "name": "App ngân hàng",
+     "data": [
+      19.7,
+      20.4,
+      21.2,
+      23.6,
+      25.5,
+      26.1,
+      25.4,
+      26.9,
+      28.2,
+      26.2,
+      29.2,
+      31.0
+     ]
+    },
+    {
+     "name": "Telesales",
+     "data": [
+      34.7,
+      35.9,
+      36.0,
+      36.1,
+      39.8,
+      39.2,
+      42.4,
+      44.3,
+      43.3,
+      44.5,
+      48.0,
+      48.4
+     ]
+    },
+    {
+     "name": "Đối tác TMĐT",
+     "data": [
+      30.1,
+      32.5,
+      32.9,
+      37.0,
+      38.3,
+      40.0,
+      45.6,
+      45.5,
+      49.1,
+      52.5,
+      54.2,
+      55.7
+     ]
+    },
+    {
+     "name": "Agent",
+     "data": [
+      6.9,
+      11.0,
+      10.1,
+      9.9,
+      11.9,
+      10.2,
+      12.3,
+      12.4,
+      10.3,
+      10.8,
+      11.3,
+      11.4
+     ]
+    },
+    {
+     "name": "Liên kết BH",
+     "data": [
+      5.9,
+      4.8,
+      5.7,
+      4.8,
+      8.1,
+      6.1,
+      6.7,
+      7.4,
+      8.9,
+      7.2,
+      9.4,
+      7.9
+     ]
+    }
+   ],
+   "total": {
+    "name": "Toàn hàng",
+    "data": [
+     109.8,
+     117.7,
+     120.5,
+     126.5,
+     140.9,
+     140.5,
+     149.8,
+     156.4,
+     160.5,
+     162.3,
+     171.4,
+     173.6
+    ]
+   }
+  },
+  {
+   "type": "bar",
+   "title": "3/6 kênh chưa đạt KH LNTT tháng, hụt nhiều nhất ở Telesales",
+   "categories": [
+    "Chi nhánh",
+    "App ngân hàng",
+    "Telesales",
+    "Đối tác TMĐT",
+    "Agent",
+    "Liên kết BH"
+   ],
+   "values": [
+    12.4,
+    15.8,
+    6.1,
+    8.9,
+    2.2,
+    2.8
+   ],
+   "target": [
+    11,
+    14,
+    9,
+    10,
+    3,
+    2.5
+   ],
+   "targetName": "KH"
+  },
+  {
+   "type": "bar",
+   "title": "Hồ Chí Minh 1 và Hà Nội 1 chiếm 32% dư nợ thẻ toàn hàng",
+   "categories": [
+    "Hà Nội 1",
+    "Hà Nội 2",
+    "Hồ Chí Minh 1",
+    "Hồ Chí Minh 2",
+    "Đà Nẵng",
+    "Cần Thơ",
+    "Hải Phòng",
+    "Bình Dương",
+    "Đồng Nai",
+    "Khánh Hoà"
+   ],
+   "values": [
+    812,
+    655,
+    930,
+    704,
+    388,
+    251,
+    402,
+    517,
+    466,
+    233
+   ],
+   "sort": "desc",
+   "highlight": [
+    "Hồ Chí Minh 1",
+    "Hà Nội 1"
+   ],
+   "decimals": 0
+  },
+  {
+   "type": "dumbbell",
+   "title": "Đổi chính sách hoàn tiền nâng tỷ lệ kích hoạt ở cả 5 dòng thẻ",
+   "unit": "%",
+   "categories": [
+    "Thẻ hoàn tiền",
+    "Thẻ du lịch",
+    "Thẻ trả góp",
+    "Thẻ cao cấp",
+    "Thẻ sinh viên"
+   ],
+   "from": [
+    52,
+    47,
+    38,
+    61,
+    29
+   ],
+   "to": [
+    68,
+    55,
+    49,
+    66,
+    41
+   ],
+   "fromName": "Trước (Q2)",
+   "toName": "Sau (Q3)",
+   "good": "up",
+   "sort": "delta"
+  },
+  {
+   "type": "diverging",
+   "title": "Thẻ trả góp có tỷ lệ khách không hài lòng cao nhất (31%)",
+   "categories": [
+    "Thẻ hoàn tiền",
+    "Thẻ du lịch",
+    "Thẻ trả góp",
+    "Thẻ cao cấp"
+   ],
+   "levels": [
+    "Rất không hài lòng",
+    "Không hài lòng",
+    "Bình thường",
+    "Hài lòng",
+    "Rất hài lòng"
+   ],
+   "neutral": 2,
+   "values": [
+    [
+     4,
+     9,
+     20,
+     45,
+     22
+    ],
+    [
+     6,
+     12,
+     24,
+     40,
+     18
+    ],
+    [
+     12,
+     19,
+     25,
+     32,
+     12
+    ],
+    [
+     2,
+     6,
+     15,
+     42,
+     35
+    ]
+   ]
+  },
+  {
+   "type": "quadrant",
+   "title": "Telesales và Đối tác TMĐT: volume lớn nhưng biên dưới ngưỡng",
+   "xLabel": "Thẻ mới (nghìn thẻ)",
+   "yLabel": "Biên LN lifetime (%)",
+   "xSplit": 30,
+   "ySplit": 4,
+   "xDecimals": 0,
+   "sizeLabel": "Dư nợ (tỷ)",
+   "quadrants": {
+    "tl": "Đẩy mạnh",
+    "tr": "Mở rộng",
+    "bl": "Cân nhắc cắt",
+    "br": "Tối ưu chi phí"
+   },
+   "points": [
+    {
+     "name": "Chi nhánh",
+     "x": 18,
+     "y": 9.5,
+     "size": 420
+    },
+    {
+     "name": "App ngân hàng",
+     "x": 26,
+     "y": 12,
+     "size": 380
+    },
+    {
+     "name": "Telesales",
+     "x": 42,
+     "y": -2.5,
+     "size": 510
+    },
+    {
+     "name": "Đối tác TMĐT",
+     "x": 52,
+     "y": 1.5,
+     "size": 300
+    },
+    {
+     "name": "Agent",
+     "x": 11,
+     "y": -3.5,
+     "size": 90
+    },
+    {
+     "name": "Liên kết bảo hiểm",
+     "x": 7,
+     "y": 6.5,
+     "size": 60
+    }
+   ],
+   "highlight": [
+    "Telesales",
+    "Đối tác TMĐT"
+   ],
+   "highlightTone": "bad"
+  },
+  {
+   "type": "heatmap",
+   "title": "Tháng 3 mở thẻ nhiều nhất năm; Đối tác TMĐT dẫn đầu cả năm",
+   "unit": "nghìn thẻ",
+   "rows": [
+    "Chi nhánh",
+    "App ngân hàng",
+    "Telesales",
+    "Đối tác TMĐT",
+    "Agent",
+    "Liên kết BH"
+   ],
+   "cols": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8",
+    "T9",
+    "T10",
+    "T11"
+   ],
+   "values": [
+    [
+     16.6,
+     19.3,
+     22.4,
+     19.8,
+     18.3,
+     18.3,
+     17.4,
+     18.8,
+     19.5,
+     20.3,
+     18.6
+    ],
+    [
+     23.6,
+     26.3,
+     31.5,
+     29.3,
+     25.0,
+     27.5,
+     27.9,
+     27.5,
+     27.9,
+     27.1,
+     27.1
+    ],
+    [
+     39.2,
+     43.2,
+     48.4,
+     45.7,
+     41.1,
+     42.0,
+     42.7,
+     44.7,
+     44.6,
+     45.8,
+     46.2
+    ],
+    [
+     48.9,
+     55.0,
+     60.4,
+     59.0,
+     54.2,
+     53.2,
+     53.7,
+     53.5,
+     54.3,
+     55.5,
+     55.9
+    ],
+    [
+     11.0,
+     11.4,
+     14.0,
+     11.8,
+     12.5,
+     12.1,
+     9.7,
+     10.6,
+     12.9,
+     11.8,
+     13.5
+    ],
+    [
+     6.2,
+     6.1,
+     8.6,
+     8.6,
+     6.4,
+     5.8,
+     6.6,
+     8.7,
+     8.2,
+     6.4,
+     6.9
+    ]
+   ],
+   "totals": "sum",
+   "decimals": 0
+  },
+  {
+   "type": "heatmap",
+   "title": "Các cohort mở sau T4/2026 rơi nhanh hơn: còn dưới 55% thẻ active ở MOB 4",
+   "rows": [
+    "T1/2026",
+    "T2/2026",
+    "T3/2026",
+    "T4/2026",
+    "T5/2026",
+    "T6/2026",
+    "T7/2026",
+    "T8/2026"
+   ],
+   "cols": [
+    "MOB 1",
+    "MOB 2",
+    "MOB 3",
+    "MOB 4",
+    "MOB 5",
+    "MOB 6"
+   ],
+   "values": [
+    [
+     78.2,
+     72.1,
+     64.3,
+     58.7,
+     51.6,
+     45.1
+    ],
+    [
+     76.6,
+     70.2,
+     64.1,
+     57.9,
+     50.5,
+     44.3
+    ],
+    [
+     73.6,
+     67.5,
+     60.5,
+     54.2,
+     47.6,
+     42.0
+    ],
+    [
+     72.8,
+     66.4,
+     58.5,
+     52.6,
+     46.9,
+     null
+    ],
+    [
+     69.5,
+     63.0,
+     57.1,
+     49.9,
+     null,
+     null
+    ],
+    [
+     65.4,
+     60.1,
+     53.8,
+     null,
+     null,
+     null
+    ],
+    [
+     65.3,
+     59.9,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     62.4,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   ],
+   "totals": false,
+   "format": "pct",
+   "subtitle": "Tỷ lệ thẻ còn active (%) theo tháng mở thẻ × số tháng trên sổ (MOB)",
+   "rowTotals": [
+    21.4,
+    19.8,
+    24.1,
+    22.7,
+    18.9,
+    20.2,
+    23.5,
+    25.0
+   ],
+   "rowTotalsName": "Số thẻ mở (nghìn)",
+   "rowFormat": "num",
+   "totalsDecimals": 1
+  },
+  {
+   "type": "stacked",
+   "title": "LNTT quý 3 giảm vì chi phí rủi ro tăng nhanh hơn thu nhập",
+   "x": [
+    "Q4/25",
+    "Q1/26",
+    "Q2/26",
+    "Q3/26"
+   ],
+   "series": [
+    {
+     "name": "Thu lãi",
+     "data": [
+      140,
+      146,
+      151,
+      158
+     ]
+    },
+    {
+     "name": "Thu phí",
+     "data": [
+      38,
+      40,
+      41,
+      44
+     ]
+    },
+    {
+     "name": "Chi phí vốn",
+     "data": [
+      -52,
+      -55,
+      -58,
+      -62
+     ]
+    },
+    {
+     "name": "Chi phí rủi ro",
+     "data": [
+      -48,
+      -50,
+      -57,
+      -71
+     ]
+    },
+    {
+     "name": "Opex",
+     "data": [
+      -30,
+      -31,
+      -31,
+      -33
+     ]
+    }
+   ],
+   "netName": "LNTT"
+  },
+  {
+   "type": "stacked",
+   "title": "Online chiếm 48% thẻ mới quý 3, gấp đôi cùng kỳ",
+   "x": [
+    "Q4/25",
+    "Q1/26",
+    "Q2/26",
+    "Q3/26"
+   ],
+   "decimals": 0,
+   "unit": "nghìn thẻ",
+   "percent": true,
+   "size": "half",
+   "series": [
+    {
+     "name": "Online",
+     "data": [
+      70,
+      88,
+      102,
+      121
+     ]
+    },
+    {
+     "name": "Chi nhánh",
+     "data": [
+      80,
+      78,
+      74,
+      70
+     ]
+    },
+    {
+     "name": "Telesales",
+     "data": [
+      60,
+      62,
+      58,
+      52
+     ]
+    },
+    {
+     "name": "Khác",
+     "data": [
+      10,
+      9,
+      9,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "type": "stacked",
+   "title": "Tổng thẻ mới tăng 13% so với Q4/25, nhờ Online",
+   "x": [
+    "Q4/25",
+    "Q1/26",
+    "Q2/26",
+    "Q3/26"
+   ],
+   "decimals": 0,
+   "unit": "nghìn thẻ",
+   "size": "half",
+   "series": [
+    {
+     "name": "Online",
+     "data": [
+      70,
+      88,
+      102,
+      121
+     ]
+    },
+    {
+     "name": "Chi nhánh",
+     "data": [
+      80,
+      78,
+      74,
+      70
+     ]
+    },
+    {
+     "name": "Telesales",
+     "data": [
+      60,
+      62,
+      58,
+      52
+     ]
+    },
+    {
+     "name": "Khác",
+     "data": [
+      10,
+      9,
+      9,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "type": "iconarray",
+   "title": "Cứ 100 khoản vay tín chấp thì 5 khoản quá hạn 30+ ngày, gấp 1,6 lần thẻ tín dụng",
+   "tone": "bad",
+   "items": [
+    {
+     "label": "Vay tín chấp",
+     "rate": 0.051
+    },
+    {
+     "label": "Thẻ tín dụng",
+     "rate": 0.032
+    },
+    {
+     "label": "Thấu chi thẻ ghi nợ",
+     "rate": 0.011
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Chi tiết theo kênh tháng 11",
+   "decimals": 1,
+   "columns": [
+    {
+     "key": "kenh",
+     "label": "Kênh"
+    },
+    {
+     "key": "the",
+     "label": "Thẻ mới (nghìn)",
+     "type": "num",
+     "decimals": 0
+    },
+    {
+     "key": "ln",
+     "label": "LNTT (tỷ)",
+     "type": "num"
+    },
+    {
+     "key": "bien",
+     "label": "Biên (%)",
+     "type": "pct"
+    },
+    {
+     "key": "d",
+     "label": "Δ vs KH (tỷ)",
+     "type": "delta",
+     "good": "up"
+    }
+   ],
+   "rows": [
+    {
+     "kenh": "Chi nhánh",
+     "the": 18,
+     "ln": 12.4,
+     "bien": 9.5,
+     "d": 1.4
+    },
+    {
+     "kenh": "App ngân hàng",
+     "the": 26,
+     "ln": 15.8,
+     "bien": 12.0,
+     "d": 1.8
+    },
+    {
+     "kenh": "Telesales",
+     "the": 42,
+     "ln": 6.1,
+     "bien": -2.5,
+     "d": -2.9
+    },
+    {
+     "kenh": "Đối tác TMĐT",
+     "the": 52,
+     "ln": 8.9,
+     "bien": 1.5,
+     "d": -1.1
+    }
+   ],
+   "totalRow": {
+    "kenh": "Tổng",
+    "the": 138,
+    "ln": 43.2,
+    "bien": 4.1,
+    "d": -0.8
+   },
+   "highlight": [
+    "Telesales"
+   ]
+  },
+  {
+   "type": "echarts",
+   "title": "Phễu mở thẻ: rơi nhiều nhất ở bước kích hoạt (−42%)",
+   "height": 300,
+   "option": {
+    "tooltip": {
+     "trigger": "item"
+    },
+    "series": [
+     {
+      "type": "funnel",
+      "left": "10%",
+      "width": "70%",
+      "sort": "descending",
+      "gap": 2,
+      "label": {
+       "position": "inside",
+       "color": "$ink"
+      },
+      "itemStyle": {
+       "borderColor": "$card",
+       "borderWidth": 2
+      },
+      "data": [
+       {
+        "name": "Đăng ký 100%",
+        "value": 100,
+        "itemStyle": {
+         "color": "$muted"
+        }
+       },
+       {
+        "name": "Được duyệt 71%",
+        "value": 71,
+        "itemStyle": {
+         "color": "$muted"
+        }
+       },
+       {
+        "name": "Nhận thẻ 66%",
+        "value": 66,
+        "itemStyle": {
+         "color": "$muted"
+        }
+       },
+       {
+        "name": "Kích hoạt 38%",
+        "value": 38,
+        "itemStyle": {
+         "color": "$negkey"
+        },
+        "label": {
+         "color": "#ffffff"
+        }
+       }
+      ],
+      "minSize": "25%"
+     }
+    ]
+   }
+  }
+ ],
+ "details": [
+  [
+   "Dữ liệu",
+   "Toàn bộ số liệu trên trang là minh hoạ."
+  ]
+ ],
+ "source": "Nguồn: dữ liệu minh hoạ."
+}

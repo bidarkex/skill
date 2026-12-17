@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard</title>
+<meta name="claude:search" content="Dashboard phân tích tài chính bằng tiếng Việt cho người ra quyết định, đơn vị tỷ đồng. Trang gồm thông điệp chính, hàng KPI và các biểu đồ có tiêu đề là kết luận; có nút chuyển chế độ sáng, tối hoặc tự động.">
+<style>
+/* ===== Màu: sáng mặc định, tối khi body.dark ===== */
+body{--bg:#f6f1e9;--card:#fffcf7;--ink:#2e261f;--ink2:#7d6d5d;--line:#ece4d8;--axis:#d9cfc2;--msg:#f0e7da;
+--accent:#7ba3cc;--c2:#e8b48a;--c3:#93c4ad;--c4:#e6cc86;--c5:#d9a5c0;--muted:#ddd4c7;--total:#a39482;
+--good:#5f8a66;--bad:#b5655c;--pos:#b9d8bd;--poskey:#8fbf98;--neg:#f0c4bc;--negkey:#e29a8f;--warn:#e6b877;color-scheme:light}
+body.dark{--bg:#1c1814;--card:#25201b;--ink:#efe7dc;--ink2:#a89a8a;--line:#342d26;--axis:#4a4037;--msg:#2c251e;
+--accent:#8fb3d9;--c2:#d9a27a;--c3:#86b59f;--c4:#d4bb76;--c5:#c992ad;--muted:#4a4138;--total:#9c8e7e;
+--good:#9cc9a4;--bad:#e8a5a0;--pos:#5e7d63;--poskey:#8fbf98;--neg:#7d4e48;--negkey:#e29a8f;--warn:#d6a860;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:28px 20px 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script>
+(function(){var m=null;try{m=localStorage.getItem('dash-mode')}catch(e){}
+var r=document.documentElement.getAttribute('data-theme');
+var d=m?m==='dark':r?r==='dark':!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+if(m)document.body.setAttribute('data-mode',m);document.body.classList.toggle('dark',d)})();
+</script>
+<main>
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-start}
+header h1{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 6px;font-weight:700}
+header p{margin:0;color:var(--ink2);font-size:15px}
+.pill{display:inline-block;margin-top:8px;font-size:13px;color:var(--ink2);background:var(--msg);border:0;border-radius:999px;padding:1px 10px}
+.seg{display:inline-flex;border:0;border-radius:10px;padding:3px;background:var(--card)}
+.seg button{font:inherit;font-size:14px;background:none;color:var(--ink2);border:0;margin:0;padding:6px 14px;border-radius:7px;min-height:38px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card);font-weight:600}
+.msg{background:var(--msg);border-radius:12px;padding:16px 20px;margin:20px 0 16px}
+.msg h2{font-size:13px;color:var(--ink2);margin:0 0 6px;font-weight:600}
+.msg ul{margin:0;padding-left:20px}.msg li{margin:2px 0}
+</style>
+<header>
+  <div><h1 id="title"></h1><p id="subtitle"></p><span class="pill" id="sample" hidden>Dữ liệu minh hoạ</span></div>
+  <div class="seg" role="group" aria-label="Chế độ hiển thị">
+    <button type="button" data-m="auto" aria-pressed="false">Tự động</button><button type="button" data-m="light" aria-pressed="false">Sáng</button><button type="button" data-m="dark" aria-pressed="false">Tối</button>
+  </div>
+</header>
+<section class="msg" id="msgbox"><h2>Thông điệp chính</h2><ul id="message"></ul></section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border-radius:12px;padding:14px 18px;border:0}
+.kpi .l{font-size:14px;color:var(--ink2)}
+.kpi .v{font-size:32px;font-weight:650;line-height:1.15}
+.kpi .v small{font-size:15px;font-weight:500;color:var(--ink2);margin-left:4px}
+.kpi .d{font-size:14px;font-weight:600}.kpi .d span{font-weight:400;color:var(--ink2)}
+.kpi .n{font-size:13px;color:var(--ink2)}
+.kpi .spark{display:block;width:100%;height:26px;margin:4px 0 2px;overflow:visible}
+.kpi .spark polyline{fill:none;stroke:var(--accent);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.up-good{color:var(--good)}.down-bad{color:var(--bad)}.neutral{color:var(--ink2)}
+</style>
+<section class="kpis" id="kpis"></section>
+
+<style>
+.blocks{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:980px){.blocks{grid-template-columns:repeat(2,minmax(0,1fr))}.card{grid-column:1/-1}.card.half{grid-column:auto}}
+.card{background:var(--card);border-radius:12px;border:0;padding:18px 20px 12px}
+.card h3{font-size:18px;line-height:1.3;margin:0 0 4px;font-weight:650}
+.card .sub{margin:0 0 4px;font-size:13px;color:var(--ink2)}
+.card .note{margin:0 0 6px;font-size:14px;color:var(--ink2)}
+.card .note b{color:var(--ink);font-weight:600}
+.card .err{color:var(--bad);font-size:14px}
+.chart{width:100%;height:360px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0}
+th{font-weight:600;color:var(--ink2);text-align:left;border-bottom:1px solid var(--axis);padding:6px 10px}
+td{border-bottom:1px solid var(--line);padding:6px 10px}
+th.r,td.r{text-align:right;font-variant-numeric:tabular-nums}
+tr.hl td{font-weight:650}tr.tot td{font-weight:650;border-top:1px solid var(--axis)}
+.ia{display:flex;flex-wrap:wrap;gap:20px 40px;padding:8px 0}
+.ia figure{margin:0}.ia figcaption{font-size:14px;color:var(--ink2);margin-top:6px}.ia figcaption b{color:var(--ink);font-size:16px}
+.ia .nm{font-weight:600;margin-bottom:6px}.ia .on{fill:var(--accent)}.ia .on.bad{fill:var(--negkey)}.ia .off{fill:var(--line)}body.dark .ia .off{fill:var(--muted)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--ink2)}.stack td:empty{display:none}}
+</style>
+<section class="blocks" id="blocks"></section>
+
+<style>
+details{margin-top:16px;background:var(--card);border:0;border-radius:12px;padding:12px 20px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+dl{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:6px 16px;margin:12px 0 4px;font-size:15px}
+dt{color:var(--ink2)}dd{margin:0}
+footer{margin-top:14px;font-size:13px;color:var(--ink2)}
+textarea{width:100%;height:320px;font:13px/1.45 ui-monospace,Consolas,monospace;background:var(--bg);color:var(--ink);border:0;border-radius:8px;padding:10px;margin-top:10px}
+.btn{font:inherit;font-size:15px;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 18px;margin:10px 8px 6px 0;cursor:pointer;min-height:44px}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media print{.seg,#editorbox{display:none}body{background:#fff}.card,.kpi,details{break-inside:avoid}}
+</style>
+<details id="detailsbox"><summary>Chi tiết: định nghĩa, nguồn, giả định</summary><dl id="details"></dl></details>
+<details id="editorbox" hidden><summary>Cấu hình dashboard (JSON)</summary>
+<textarea id="spec" spellcheck="false" aria-label="Cấu hình JSON"></textarea>
+<button class="btn" id="apply" type="button">Vẽ lại</button><span class="err" id="err"></span>
+</details>
+<footer id="foot"></footer>
+</main>
+
+<!--ECHARTS-->
+<script>
+{
+const SPEC = /*SPEC*/null;
+
+/* ---------- tiện ích ---------- */
+const $ = id => document.getElementById(id);
+const root = document.documentElement, body = document.body;
+const darkMQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : {matches: false, addEventListener() {}};
+const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+const probe = document.createElement('i'); probe.style.display = 'none'; body.append(probe);
+const css = name => { probe.style.color = 'var(--' + name + ')'; return getComputedStyle(probe).color; };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const num = v => (v === null || v === undefined || v === '' || isNaN(v)) ? null : Number(v);
+const nf = (v, d = 1) => num(v) === null ? '–' : Number(v).toLocaleString('vi-VN', {minimumFractionDigits: d, maximumFractionDigits: d}).replace('-', '−');
+const nfa = v => Number.isInteger(v) ? nf(v, 0) : nf(v, Math.abs(v) < 1 ? 2 : 1);
+const sg = (v, d = 1) => num(v) === null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v), d);
+const clean = a => a.filter(v => v !== null && isFinite(v));
+const isDark = () => body.classList.contains('dark');
+/* Chữ trên nền màu: tối trên nền sáng, trắng trên nền đậm */
+const textOn = c => { let r, g, bb; if (c[0] === '#') { const h = c.length === 4 ? c.slice(1).split('').map(x => x + x).join('') : c.slice(1, 7);
+  [r, g, bb] = [0, 2, 4].map(k => parseInt(h.slice(k, k + 2), 16)); } else { [r, g, bb] = (c.match(/[\d.]+/g) || [0, 0, 0]).map(Number); }
+  const L = x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); };
+  return 0.2126 * L(r) + 0.7152 * L(g) + 0.0722 * L(bb) > 0.36 ? '#191919' : '#ffffff'; };
+let spec = SPEC || {title: 'Chưa có cấu hình', blocks: []};
+let charts = [];
+const dec = b => b.decimals ?? spec.decimals ?? 1;
+const unitOf = b => b.unit ?? spec.unit ?? 'tỷ';
+
+function niceStep(range) {
+  const raw = range / 5, p = Math.pow(10, Math.floor(Math.log10(raw || 1))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p;
+}
+function niceBounds(lo, hi, clampZero) {
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.08; let a = lo - pad, z = hi + pad;
+  if (clampZero && lo >= 0) a = Math.max(0, a);
+  const s = niceStep(z - a); return [Math.floor(a / s) * s, Math.ceil(z / s) * s];
+}
+/* Đáy trục cho chart đường: không bắt buộc từ 0 khi dữ liệu dao động hẹp quanh mức cao */
+function autoMin(vals) {
+  const v = clean(vals); if (!v.length) return 0;
+  const lo = Math.min(...v), hi = Math.max(...v);
+  if (lo < 0) return null;
+  if (lo > hi * 0.45 && hi > lo) { const s = Math.pow(10, Math.floor(Math.log10(hi - lo))); return Math.max(0, Math.floor((lo - (hi - lo) * 0.25) / s) * s); }
+  return 0;
+}
+function base() {
+  return {animation: false, textStyle: {fontFamily: FONT, color: css('ink2'), fontSize: 13},
+    tooltip: {confine: true, backgroundColor: css('card'), borderColor: css('line'), textStyle: {color: css('ink'), fontSize: 13}}};
+}
+const tip = o => Object.assign(base().tooltip, o);
+const ax = (o = {}) => Object.assign({axisLine: {lineStyle: {color: css('axis')}}, axisTick: {show: false},
+  axisLabel: o.type === 'value' ? {color: css('ink2'), fontSize: 12, formatter: nfa} : {color: css('ink2'), fontSize: 12},
+  splitLine: {lineStyle: {color: css('line')}}}, o);
+const pal = () => [css('accent'), css('c2'), css('c3')];
+const swatch = c => ({s: {color: c, fontSize: 14, padding: [0, 4, 0, 0]}});
+const quant = (a, p) => { const s = clean(a).sort((x, y) => x - y); if (!s.length) return null; const k = (s.length - 1) * p, f = Math.floor(k), c = Math.ceil(k); return s[f] + (s[c] - s[f]) * (k - f); };
+const median = a => { const s = clean(a).sort((x, y) => x - y); if (!s.length) return null; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const timeLabels = {year: '{yyyy}', month: 'T{M}', day: '{d}/{M}'};
+/* Chuỗi "$accent", "$bad"... trong option thô được đổi thành màu theo chế độ sáng/tối */
+function resolveTokens(o) {
+  if (typeof o === 'string') { const m = /^\$([a-z0-9]+)$/.exec(o); return m ? css(m[1]) : o; }
+  if (Array.isArray(o)) return o.map(resolveTokens);
+  if (o && typeof o === 'object') { const r = {}; for (const k in o) r[k] = resolveTokens(o[k]); return r; }
+  return o;
+}
+
+/* ---------- các block ---------- */
+const R = {};
+
+/* Waterfall: cầu nối giữa 2 mức (LN kỳ trước → kỳ này, KH → thực tế) */
+R.waterfall = {chart(b, ctx) {
+  const d = dec(b), u = unitOf(b), hi = new Set(b.highlight || []);
+  const cats = [], lows = [], highs = [], cols = [], labs = [], kind = [], conn = [];
+  let run = num(b.start.value);
+  const push = (c, lo, h, col, lab, k) => { cats.push(c); lows.push(lo); highs.push(h); cols.push(col); labs.push(lab); kind.push(k); conn.push(run); };
+  push(b.start.label, Math.min(0, run), Math.max(0, run), css('total'), nf(run, d), 'total');
+  for (const s of b.steps) {
+    const [label, v, sub] = Array.isArray(s) ? s : [s.label, s.value, s.subtotal];
+    if (sub) { push(label, Math.min(0, run), Math.max(0, run), css('total'), nf(run, d), 'total'); continue; }
+    const before = run; run += num(v);
+    const col = v >= 0 ? (hi.has(label) ? css('poskey') : css('pos')) : (hi.has(label) ? css('negkey') : css('neg'));
+    push(label, Math.min(before, run), Math.max(before, run), col, sg(v, d), v >= 0 ? 'pos' : 'neg');
+  }
+  push((b.end && b.end.label) || 'Cuối kỳ', Math.min(0, run), Math.max(0, run), css('total'), nf(run, d), 'total');
+  const ink = css('ink'), axc = css('axis'), n = cats.length;
+  return Object.assign(base(), {
+    grid: {left: 48, right: 12, top: 26, bottom: 50},
+    tooltip: tip({trigger: 'item', formatter: p => `${esc(cats[p.dataIndex])}: <b>${labs[p.dataIndex]}</b> ${esc(u)}`}),
+    xAxis: ax({type: 'category', data: cats, splitLine: {show: false},
+      axisLabel: {color: css('ink2'), fontSize: 12, interval: 0, width: Math.max(44, (ctx.w - 70) / n - 6), overflow: 'break', lineHeight: 15}}),
+    yAxis: ax({type: 'value', axisLine: {show: false}, max: v => v.max + (v.max - v.min) * 0.08}),
+    series: [{type: 'custom', data: cats.map((c, i) => [i, lows[i], highs[i]]), encode: {x: 0, y: [1, 2]},
+      renderItem(p, api) {
+        const i = api.value(0), a = api.coord([i, api.value(1)]), z = api.coord([i, api.value(2)]);
+        const band = api.size([1, 0])[0], bw = Math.min(band * 0.62, 56);
+        const top = Math.min(a[1], z[1]), h = Math.max(Math.abs(a[1] - z[1]), 1.5);
+        const below = kind[i] === 'neg' || (kind[i] === 'total' && conn[i] < 0);
+        const kids = [{type: 'rect', shape: {x: a[0] - bw / 2, y: top, width: bw, height: h, r: 3}, style: {fill: cols[i]}},
+          {type: 'text', style: {text: labs[i], x: a[0], y: below ? top + h + 4 : top - 4, align: 'center',
+            verticalAlign: below ? 'top' : 'bottom', fill: ink, font: `600 12px ${FONT}`}}];
+        if (i < n - 1) { const y = api.coord([i, conn[i]])[1];
+          kids.push({type: 'line', shape: {x1: a[0] + bw / 2, y1: y, x2: a[0] + band - bw / 2, y2: y}, style: {stroke: axc, lineWidth: 1, lineDash: [3, 3]}}); }
+        return {type: 'group', children: kids};
+      }}]
+  });
+}};
+
+/* Trend: chỉ số chính theo thời gian, so với kế hoạch/mục tiêu, sự kiện, dự báo */
+R.trend = {chart(b, ctx) {
+  const d = dec(b), u = unitOf(b), X = b.x, isTime = b.xType === 'time', goodUp = b.good !== 'down';
+  const A = b.actual.map(num), P = b.plan ? b.plan.map(num) : null, T = num(b.target), F = b.forecast || null;
+  const pt = arr => isTime ? arr.map((v, i) => [X[i], v]) : arr;
+  let li = -1; A.forEach((v, i) => { if (v !== null) li = i; });
+  const below = goodUp ? css('negkey') : css('poskey'), above = goodUp ? css('poskey') : css('negkey');
+  const series = [], hidden = {type: 'line', symbol: 'none', lineStyle: {opacity: 0}, silent: true, tooltip: {show: false}, z: 1};
+  if (P && b.gap !== false) {
+    const ok = i => A[i] !== null && P[i] !== null;
+    series.push(Object.assign({}, hidden, {stack: 'gap', data: pt(A.map((a, i) => ok(i) ? Math.min(a, P[i]) : null))}),
+      Object.assign({}, hidden, {stack: 'gap', data: pt(A.map((a, i) => ok(i) ? Math.max(P[i] - a, 0) : null)), areaStyle: {color: below, opacity: 0.16}}),
+      Object.assign({}, hidden, {stack: 'gap', data: pt(A.map((a, i) => ok(i) ? Math.max(a - P[i], 0) : null)), areaStyle: {color: above, opacity: 0.16}}));
+  }
+  let FD = null;
+  if (F && F.data) {
+    FD = F.data.map(num); if (li >= 0 && FD[li] === null) FD[li] = A[li];
+    const bands = [[F.lower2, F.upper2, 0.08], [F.lower, F.upper, 0.16]];
+    bands.forEach(([lo, up, op], k) => { if (!lo || !up) return;
+      const L = lo.map(num), U = up.map(num), st = 'band' + k;
+      series.push(Object.assign({}, hidden, {stack: st, data: pt(L)}),
+        Object.assign({}, hidden, {stack: st, data: pt(U.map((v, i) => v === null || L[i] === null ? null : v - L[i])), areaStyle: {color: css('accent'), opacity: op}}));
+    });
+    series.push({name: b.forecastName || 'Dự báo', type: 'line', data: pt(FD), symbol: 'none', lineStyle: {color: css('accent'), type: 'dashed', width: 2},
+      endLabel: {show: true, color: css('ink2'), formatter: p => `${b.forecastName || 'Dự báo'} ${nf(isTime ? p.value[1] : p.value, d)}`}, z: 2});
+  }
+  if (P) series.push({name: b.planName || 'Kế hoạch', type: 'line', data: pt(P), symbol: 'none', lineStyle: {color: css('total'), type: 'dashed', width: 2},
+    endLabel: {show: true, color: css('ink2'), formatter: p => `${b.planName || 'Kế hoạch'} ${nf(isTime ? p.value[1] : p.value, d)}`}, z: 2});
+  const ev = b.events || [], areas = ev.filter(e => e.to && e.to !== e.from), lines = ev.filter(e => !e.to || e.to === e.from);
+  let endText = `{a|${b.actualName || 'Thực tế'} ${nf(A[li], d)}}`;
+  if (P && li >= 0 && P[li] !== null) {
+    const g = A[li] - P[li], pct = P[li] ? g / Math.abs(P[li]) * 100 : 0;
+    const word = goodUp ? (g < 0 ? 'Hụt' : 'Vượt') : 'Chênh';
+    endText += `\n{${(g < 0) === goodUp ? 'b' : 'g'}|${word} ${sg(g, d)} (${sg(pct, 1)}%)}`;
+  }
+  const partial = !!b.partial && li > 0;
+  if (partial) endText += `\n{c|${b.partialLabel || 'chưa đủ kỳ'}}`;
+  const endLabel = {show: true, formatter: () => endText, offset: FD ? [-6, -26] : [0, 0], align: FD ? 'right' : 'left', rich: {a: {color: css('ink'), fontWeight: 600, fontSize: 13},
+    b: {color: css('bad'), fontWeight: 600, fontSize: 13, padding: [3, 0, 0, 0]}, g: {color: css('good'), fontWeight: 600, fontSize: 13, padding: [3, 0, 0, 0]},
+    c: {color: css('ink2'), fontSize: 12, padding: [3, 0, 0, 0]}}};
+  const symbol = X.length <= 24 ? 'circle' : 'none';
+  const mainSeries = {name: b.actualName || 'Thực tế', type: 'line', data: pt(partial ? A.map((v, i) => i === li ? null : v) : A), symbol, symbolSize: 7,
+    lineStyle: {color: css('accent'), width: 2.5}, itemStyle: {color: css('accent')}, z: 3, endLabel: partial ? {show: false} : endLabel};
+  if (partial) series.push({name: (b.actualName || 'Thực tế') + ' (chưa đủ kỳ)', type: 'line', data: pt(A.map((v, i) => i === li || i === li - 1 ? v : null)),
+    symbol: 'emptyCircle', symbolSize: 8, lineStyle: {color: css('accent'), width: 2.5, type: 'dashed'}, itemStyle: {color: css('accent')}, z: 3, endLabel, tooltip: {show: false}});
+  if (b.recovery) {
+    const rm = []; let m = -Infinity; A.forEach(v => { if (v !== null) m = Math.max(m, v); rm.push(v === null ? null : m); });
+    const dd = A.map((v, i) => v === null ? null : rm[i] - v), eps = []; let st = -1;
+    for (let i = 0; i < A.length; i++) { if (dd[i] === null) continue;
+      if (dd[i] > 0 && st < 0) st = i; else if (dd[i] === 0 && st >= 0) { eps.push([st, i, true]); st = -1; } }
+    if (st >= 0) eps.push([st, li, false]);
+    const minD = b.recoveryMin ?? 0.01, unitP = b.periodName || 'kỳ';
+    const keep = eps.filter(([a, z]) => a > 0 && Math.max(...clean(dd.slice(a, z + 1))) >= Math.abs(rm[a]) * minD);
+    const inEp = i => keep.some(([a, z]) => i >= a - 1 && i <= z);
+    series.push(Object.assign({}, hidden, {stack: 'rec', data: pt(A.map((v, i) => inEp(i) ? v : null))}),
+      Object.assign({}, hidden, {stack: 'rec', data: pt(dd.map((v, i) => inEp(i) ? v : null)), areaStyle: {color: css('negkey'), opacity: 0.16}}),
+      {type: 'line', silent: true, symbol: 'none', tooltip: {show: false}, data: pt(rm.map((v, i) => inEp(i) ? v : null)), lineStyle: {color: css('total'), type: 'dashed', width: 1.2}, z: 2},
+      {type: 'scatter', silent: true, symbolSize: 0, tooltip: {show: false}, z: 4,
+        data: keep.map(([a, z, ok]) => { const mid = Math.round((a - 1 + z) / 2), n = z - (a - 1);
+          return {value: isTime ? [X[mid], rm[a - 1]] : [mid, rm[a - 1]], label: {formatter: ok ? `${n} ${unitP}` : `chưa hồi phục sau ${n} ${unitP}`}}; }),
+        label: {show: true, position: 'top', color: css('bad'), fontWeight: 600, fontSize: 12}});
+  }
+  if (areas.length) mainSeries.markArea = {silent: true, itemStyle: {color: css('warn'), opacity: 0.12},
+    label: {color: css('ink2'), position: 'insideTop', fontSize: 12}, data: areas.map(e => [{name: e.label, xAxis: e.from}, {xAxis: e.to}])};
+  const ml = [];
+  if (T !== null) ml.push({yAxis: T, lineStyle: {color: css('total'), type: 'dashed', width: 1.5}, label: {position: 'insideEndTop', color: css('ink2'), formatter: `${b.targetName || 'Mục tiêu'} ${nf(T, d)}`}});
+  lines.forEach(e => ml.push({xAxis: e.from, lineStyle: {color: css('warn'), type: 'solid', width: 1.5}, label: {position: 'insideEndTop', color: css('ink2'), formatter: e.label}}));
+  if (ml.length) mainSeries.markLine = {silent: true, symbol: 'none', data: ml};
+  series.push(mainSeries);
+  const all = [...A, ...(P || []), ...(FD || []), ...(F && F.lower ? F.lower.map(num) : []), ...(F && F.lower2 ? F.lower2.map(num) : []), T];
+  const yMin = b.yMin ?? autoMin(all);
+  return Object.assign(base(), {
+    grid: {left: 52, right: 150, top: 24, bottom: 30},
+    tooltip: tip({trigger: 'axis', formatter: ps => {
+      const i = ps[0].dataIndex, rows = [`<b>${esc(isTime ? X[i] : X[i])}</b>`];
+      if (A[i] !== null) rows.push(`${esc(b.actualName || 'Thực tế')}: <b>${nf(A[i], d)}</b> ${esc(u)}`);
+      if (P && P[i] !== null) rows.push(`${esc(b.planName || 'Kế hoạch')}: ${nf(P[i], d)}`);
+      if (P && A[i] !== null && P[i] !== null) rows.push(`Chênh: <b>${sg(A[i] - P[i], d)}</b>`);
+      if (FD && FD[i] !== null && A[i] === null) rows.push(`${esc(b.forecastName || 'Dự báo')}: ${nf(FD[i], d)}`);
+      return rows.join('<br>'); }}),
+    xAxis: ax(isTime ? {type: 'time', splitLine: {show: false}, axisLabel: {color: css('ink2'), fontSize: 12, formatter: timeLabels}}
+      : {type: 'category', data: X, boundaryGap: false, splitLine: {show: false}}),
+    yAxis: ax({type: 'value', axisLine: {show: false}, min: yMin === null ? undefined : yMin}),
+    series
+  });
+}};
+
+/* Lines: nhiều chuỗi — tô 1–3 chuỗi cần nói, còn lại xám; dải min–median–max; tô chênh lệch 2 đường; chồng mùa vụ */
+R.lines = {chart(b, ctx) {
+  const d = dec(b), u = unitOf(b), X = b.x, isTime = b.xType === 'time';
+  const S = b.series.map(s => ({name: String(s.name), data: s.data.map(num)}));
+  const pt = arr => isTime ? arr.map((v, i) => [X[i], v]) : arr;
+  const hiNames = (b.highlight || (S.length <= 3 ? S.map(s => s.name) : [S[S.length - 1].name])).map(String).slice(0, 3);
+  const P = pal(), colorOf = {}; hiNames.forEach((nm, i) => colorOf[nm] = P[i]);
+  const series = [], hidden = {type: 'line', symbol: 'none', lineStyle: {opacity: 0}, silent: true, tooltip: {show: false}};
+  const valAt = (arr, p) => nf(isTime ? p.value[1] : p.value, d);
+  const useP = b.band === 'p10p90' || (b.band === true && S.length >= 20);
+  const hiName = useP ? 'P90' : 'Cao nhất', loName = useP ? 'P10' : 'Thấp nhất';
+  if (b.band) {
+    const mn = X.map((_, i) => quant(S.map(s => s.data[i]), useP ? 0.1 : 0));
+    const mx = X.map((_, i) => quant(S.map(s => s.data[i]), useP ? 0.9 : 1));
+    const md = X.map((_, i) => median(S.map(s => s.data[i])));
+    if (b.showSeries) S.forEach(s => series.push({type: 'line', data: pt(s.data), symbol: 'none', silent: true, lineStyle: {color: css('muted'), width: 1}, z: 1}));
+    series.push(Object.assign({}, hidden, {stack: 'band', data: pt(mn)}),
+      Object.assign({}, hidden, {stack: 'band', data: pt(mx.map((v, i) => v === null ? null : v - mn[i])), areaStyle: {color: css('accent'), opacity: 0.15}}),
+      Object.assign({}, hidden, {data: pt(mx), endLabel: {show: true, color: css('ink2'), formatter: p => `${hiName} ${valAt(mx, p)}`}}),
+      Object.assign({}, hidden, {data: pt(mn), endLabel: {show: true, color: css('ink2'), formatter: p => `${loName} ${valAt(mn, p)}`}}),
+      {name: 'Trung vị', type: 'line', data: pt(md), symbol: 'none', lineStyle: {color: css('accent'), width: 3}, z: 3,
+        endLabel: {show: true, color: css('ink'), fontWeight: 600, formatter: p => `Trung vị ${valAt(md, p)}`}});
+  } else {
+    if (b.fillBetween && b.fillBetween.length === 2) {
+      const [na, nb] = b.fillBetween.map(String), sa = S.find(s => s.name === na), sb = S.find(s => s.name === nb);
+      if (sa && sb) {
+        const ok = i => sa.data[i] !== null && sb.data[i] !== null;
+        series.push(Object.assign({}, hidden, {stack: 'diff', data: pt(X.map((_, i) => ok(i) ? Math.min(sa.data[i], sb.data[i]) : null))}),
+          Object.assign({}, hidden, {stack: 'diff', data: pt(X.map((_, i) => ok(i) ? Math.max(sa.data[i] - sb.data[i], 0) : null)), areaStyle: {color: colorOf[na] || css('accent'), opacity: 0.16}}),
+          Object.assign({}, hidden, {stack: 'diff', data: pt(X.map((_, i) => ok(i) ? Math.max(sb.data[i] - sa.data[i], 0) : null)), areaStyle: {color: colorOf[nb] || css('c2'), opacity: 0.16}}));
+      }
+    }
+    const few = S.length <= 5;
+    S.forEach(s => {
+      const c = colorOf[s.name];
+      series.push(c ? {name: s.name, type: 'line', data: pt(s.data), symbol: 'none', lineStyle: {color: c, width: 2.5}, itemStyle: {color: c}, z: 3,
+          endLabel: {show: true, formatter: p => `{s|■}${s.name} ${valAt(s.data, p)}`, color: css('ink'), fontWeight: 600, rich: swatch(c)}}
+        : {name: s.name, type: 'line', data: pt(s.data), symbol: 'none', lineStyle: {color: css('muted'), width: 1.3}, itemStyle: {color: css('muted')}, z: 1,
+          endLabel: {show: few, color: css('ink2'), fontSize: 12, formatter: p => s.name}});
+    });
+  }
+  const yMin = b.yMin ?? autoMin(S.flatMap(s => s.data));
+  return Object.assign(base(), {
+    grid: {left: 52, right: 140, top: 20, bottom: 30},
+    tooltip: tip({trigger: 'axis', formatter: ps => {
+      const i = ps[0].dataIndex, head = `<b>${esc(isTime ? X[i] : X[i])}</b>`;
+      if (b.band) { const v = S.map(s => s.data[i]); if (!clean(v).length) return head;
+        return [head, `${hiName}: ${nf(quant(v, useP ? 0.9 : 1), d)}`, `Trung vị: <b>${nf(median(v), d)}</b>`, `${loName}: ${nf(quant(v, useP ? 0.1 : 0), d)}`].join('<br>'); }
+      const rows = S.filter(s => s.data[i] !== null).sort((a, z) => z.data[i] - a.data[i])
+        .map(s => (colorOf[s.name] ? `<b>${esc(s.name)}: ${nf(s.data[i], d)}</b>` : `${esc(s.name)}: ${nf(s.data[i], d)}`));
+      return [head, ...rows].join('<br>') + ` <span style="opacity:.7">${esc(u)}</span>`; }}),
+    xAxis: ax(isTime ? {type: 'time', splitLine: {show: false}, axisLabel: {color: css('ink2'), fontSize: 12, formatter: timeLabels}}
+      : {type: 'category', data: X, boundaryGap: false, splitLine: {show: false}}),
+    yAxis: ax({type: 'value', axisLine: {show: false}, min: yMin === null ? undefined : yMin}),
+    series
+  });
+}};
+
+/* Small multiples: mỗi ô một chuỗi (tô màu), các chuỗi khác xám làm nền; chung thang đo */
+function smLayout(b, w) {
+  const n = b.series.length + (b.total ? 1 : 0);
+  const cols = Math.max(1, Math.min(b.columns || 4, Math.floor(w / 220) || 1, n));
+  return {n, cols, rows: Math.ceil(n / cols)};
+}
+R.small_multiples = {
+  h: (b, w) => smLayout(b, w).rows * 160 + 8,
+  chart(b, ctx) {
+    const d = dec(b), X = b.x, {cols} = smLayout(b, ctx.w);
+    const S = b.series.map(s => ({name: String(s.name), data: s.data.map(num)}));
+    const panels = (b.total ? [{name: String(b.total.name || 'Tổng'), data: b.total.data.map(num), total: true}] : []).concat(S);
+    const pool = b.sameScale === false ? null : clean(panels.filter(p => !p.total || b.totalSameScale).flatMap(p => p.data));
+    const yMin = pool ? Math.min(0, ...pool) : undefined;
+    let yMax = pool ? Math.max(...pool) : undefined; if (pool) { const st = niceStep(yMax - yMin); yMax = Math.ceil(yMax / st) * st; }
+    const pw = ctx.w / cols, grid = [], xAxis = [], yAxis = [], series = [], title = [];
+    panels.forEach((p, k) => {
+      const r = Math.floor(k / cols), c = k % cols, top = r * 160;
+      grid.push({left: c * pw + 40, top: top + 30, width: pw - 96, height: 100});
+      title.push({text: p.name, left: c * pw + 40, top: top + 4, textStyle: {fontSize: 13, fontWeight: 600, color: css('ink'), fontFamily: FONT}});
+      xAxis.push(ax({gridIndex: k, type: 'category', data: X, boundaryGap: false, splitLine: {show: false},
+        axisLabel: {color: css('ink2'), fontSize: 11, interval: i => i === 0 || i === X.length - 1, showMinLabel: true, showMaxLabel: true}}));
+      yAxis.push(ax({gridIndex: k, type: 'value', axisLine: {show: false}, splitNumber: 2,
+        min: p.total && !b.totalSameScale ? undefined : yMin, max: p.total && !b.totalSameScale ? undefined : yMax,
+        axisLabel: {color: css('ink2'), fontSize: 11, show: c === 0 || !!p.total, formatter: nfa}}));
+      if (!p.total) S.forEach(o => { if (o.name !== p.name) series.push({type: 'line', xAxisIndex: k, yAxisIndex: k, data: o.data, symbol: 'none', silent: true,
+        lineStyle: {color: css('muted'), width: 1}, tooltip: {show: false}, z: 1}); });
+      const col = p.total ? css('ink') : css('accent');
+      series.push({name: p.name, type: 'line', xAxisIndex: k, yAxisIndex: k, data: p.data, symbol: 'none', lineStyle: {color: col, width: 2.2}, itemStyle: {color: col}, z: 3,
+        endLabel: {show: true, color: css('ink'), fontSize: 12, fontWeight: 600, formatter: q => nf(q.value, d)}});
+    });
+    return Object.assign(base(), {title, grid, xAxis, yAxis, series,
+      tooltip: tip({trigger: 'axis', valueFormatter: v => nf(v, d)})});
+  }
+};
+
+/* Bar: xếp hạng / so mục tiêu — xám nền, tô điểm cần nói; kiểu "gap" tô phần vượt/hụt mục tiêu */
+R.bar = {
+  h: (b, w) => (b.horizontal ?? isHoriz(b)) ? Math.max(220, b.categories.length * 34 + 70) : 340,
+  chart(b, ctx) {
+    const d = dec(b), u = unitOf(b), hi = new Set((b.highlight || []).map(String)), goodUp = b.good !== 'down';
+    let C = b.categories.map((c, i) => ({c: String(c), v: num(b.values[i]), t: Array.isArray(b.target) ? num(b.target[i]) : num(b.target)}));
+    if (b.sort === 'desc') C.sort((a, z) => z.v - a.v); else if (b.sort === 'asc') C.sort((a, z) => a.v - z.v);
+    const horiz = b.horizontal ?? isHoriz(b), hasT = C.some(x => x.t !== null), style = b.style || (hasT ? 'gap' : 'highlight');
+    const cat = ax({type: 'category', data: C.map(x => x.c), inverse: horiz, splitLine: {show: false},
+      axisLabel: {color: css('ink2'), fontSize: 12, interval: 0, width: horiz ? 130 : Math.max(44, (ctx.w - 70) / C.length - 6), overflow: horiz ? 'truncate' : 'break'}});
+    const val = ax({type: 'value', axisLine: {show: false}});
+    const rad = horiz ? [0, 4, 4, 0] : [4, 4, 0, 0], pos = horiz ? 'right' : 'top';
+    const series = [];
+    if (style === 'gap' && hasT) {
+      const badC = css('negkey'), goodC = css('poskey');
+      series.push({name: 'Thực tế', type: 'bar', stack: 'g', barMaxWidth: 40, data: C.map(x => ({value: Math.min(x.v, x.t ?? x.v), itemStyle: {color: css('muted')}}))},
+        {name: 'Dưới mục tiêu', type: 'bar', stack: 'g', barMaxWidth: 40, data: C.map(x => x.t !== null && x.v < x.t ? x.t - x.v : 0),
+          itemStyle: {color: goodUp ? badC : goodC, borderRadius: rad, opacity: 0.85},
+          label: {show: true, position: pos, color: goodUp ? css('bad') : css('good'), fontWeight: 600, formatter: p => p.value ? sg(-p.value, d) : ''}},
+        {name: 'Trên mục tiêu', type: 'bar', stack: 'g', barMaxWidth: 40, data: C.map(x => x.t !== null && x.v > x.t ? x.v - x.t : 0),
+          itemStyle: {color: goodUp ? goodC : badC, borderRadius: rad},
+          label: {show: true, position: pos, color: goodUp ? css('good') : css('bad'), fontWeight: 600, formatter: p => p.value ? sg(p.value, d) : ''}});
+    } else {
+      const colorFor = x => hi.size ? (hi.has(x.c) ? css('accent') : css('muted'))
+        : hasT ? ((x.v >= x.t) === goodUp ? css('accent') : css('muted'))
+        : x.v < 0 ? css('negkey') : css('accent');
+      series.push({name: b.name || 'Giá trị', type: 'bar', barMaxWidth: 40, data: C.map(x => ({value: x.v, itemStyle: {color: colorFor(x), borderRadius: x.v < 0 ? rad.slice().reverse() : rad}})),
+        label: {show: true, position: pos, color: css('ink'), fontSize: 12, formatter: p => nf(p.value, d)}});
+    }
+    const scalarT = !Array.isArray(b.target) && num(b.target) !== null ? num(b.target) : null;
+    if (scalarT !== null) series[0].markLine = {silent: true, symbol: 'none', lineStyle: {color: css('ink2'), type: 'dashed', width: 1.5},
+      label: {position: 'end', color: css('ink2'), formatter: `${b.targetName || 'Mục tiêu'} ${nf(scalarT, d)}`},
+      data: [horiz ? {xAxis: scalarT} : {yAxis: scalarT}]};
+    return Object.assign(base(), {
+      grid: {left: horiz ? 140 : 48, right: horiz ? 70 : 16, top: scalarT !== null && horiz ? 28 : 24, bottom: horiz ? 20 : 50},
+      tooltip: tip({trigger: 'axis', axisPointer: {type: 'shadow'}, formatter: ps => { const x = C[ps[0].dataIndex];
+        return `<b>${esc(x.c)}</b><br>Giá trị: <b>${nf(x.v, d)}</b> ${esc(u)}` + (x.t !== null ? `<br>${esc(b.targetName || 'Mục tiêu')}: ${nf(x.t, d)}<br>Chênh: <b>${sg(x.v - x.t, d)}</b>` : ''); }}),
+      xAxis: horiz ? val : cat, yAxis: horiz ? cat : val, series
+    });
+  }
+};
+function isHoriz(b) { return b.categories.length > 6 || Math.max(...b.categories.map(c => String(c).length)) > 12; }
+
+/* Dumbbell: trước → sau cho từng đối tượng */
+R.dumbbell = {
+  h: b => Math.max(200, b.categories.length * 40 + 70),
+  chart(b, ctx) {
+    const d = dec(b), u = unitOf(b), fromN = b.fromName || 'Trước', toN = b.toName || 'Sau';
+    let Rw = b.categories.map((c, i) => ({c: String(c), f: num(b.from[i]), t: num(b.to[i])}));
+    if (b.sort === 'desc') Rw.sort((a, z) => z.t - a.t); else if (b.sort === 'delta') Rw.sort((a, z) => (z.t - z.f) - (a.t - a.f));
+    const dir = x => b.good === 'down' ? (x.t <= x.f ? 'good' : 'bad') : b.good === 'up' ? (x.t >= x.f ? 'good' : 'bad') : 'na';
+    const segOf = x => dir(x) === 'good' ? [css('poskey'), 0.4] : dir(x) === 'bad' ? [css('negkey'), 0.4] : [css('accent'), 0.28];
+    const vals = clean(Rw.flatMap(x => [x.f, x.t])), [lo, hi] = niceBounds(Math.min(...vals), Math.max(...vals), true);
+    return Object.assign(base(), {
+      legend: {top: 0, left: 0, itemWidth: 10, itemHeight: 10, textStyle: {color: css('ink2')}, data: [fromN, toN]},
+      grid: {left: 140, right: 50, top: 34, bottom: 24},
+      tooltip: tip({trigger: 'axis', axisPointer: {type: 'shadow'}, formatter: ps => { const x = Rw[ps[0].dataIndex];
+        return `<b>${esc(x.c)}</b><br>${esc(fromN)}: ${nf(x.f, d)}<br>${esc(toN)}: <b>${nf(x.t, d)}</b> ${esc(u)}<br>Thay đổi: <b>${sg(x.t - x.f, d)}</b>`; }}),
+      xAxis: ax({type: 'value', min: lo, max: hi, axisLine: {show: false}}),
+      yAxis: ax({type: 'category', data: Rw.map(x => x.c), inverse: true, splitLine: {show: false}, axisLabel: {color: css('ink2'), fontSize: 12, width: 130, overflow: 'truncate'}}),
+      series: [
+        {type: 'custom', silent: true, data: Rw.map((x, i) => [x.f, i, x.t]), encode: {x: [0, 2], y: 1}, z: 1,
+          renderItem(p, api) { const a = api.coord([api.value(0), api.value(1)]), z = api.coord([api.value(2), api.value(1)]), [sc, op] = segOf(Rw[p.dataIndex]);
+            return {type: 'line', shape: {x1: a[0], y1: a[1], x2: z[0], y2: z[1]}, style: {stroke: sc, lineWidth: 6, opacity: op, lineCap: 'round'}}; }},
+        {name: fromN, type: 'scatter', symbolSize: 11, itemStyle: {color: css('total')}, z: 2,
+          data: Rw.map((x, i) => ({value: [x.f, i], label: {position: x.f <= x.t ? 'left' : 'right'}})),
+          label: {show: true, color: css('ink2'), fontSize: 12, formatter: p => nf(p.value[0], d)}},
+        {name: toN, type: 'scatter', symbolSize: 13, itemStyle: {color: css('accent')}, z: 3,
+          data: Rw.map((x, i) => ({value: [x.t, i], label: {position: x.f <= x.t ? 'right' : 'left'}})),
+          label: {show: true, color: css('ink'), fontWeight: 600, fontSize: 12, formatter: p => nf(p.value[0], d)}}
+      ]
+    });
+  }
+};
+
+/* Diverging: thanh chồng phân kỳ quanh trục giữa (mức xấu sang trái, mức tốt sang phải) */
+R.diverging = {
+  h: b => Math.max(220, b.categories.length * 40 + 90),
+  chart(b, ctx) {
+    const L = b.levels.map(String), ni = b.neutral ?? null;
+    const negIdx = L.map((_, i) => i).filter(i => ni !== null ? i < ni : i < (b.negative ?? Math.floor(L.length / 2)));
+    const posIdx = L.map((_, i) => i).filter(i => ni !== null ? i > ni : i >= (b.negative ?? Math.floor(L.length / 2)));
+    const rows = b.values.map(r => { const v = r.map(x => num(x) || 0), s = v.reduce((a, z) => a + z, 0) || 1; return b.normalize === false ? v : v.map(x => x / s * 100); });
+    const NEG = ['#d98476', '#eba79c', '#f5cfc8'], POS = ['#bcd3ea', '#93b6db', '#6f97c4'];
+    const negCol = negIdx.map((_, k) => NEG[NEG.length - negIdx.length + k]), posCol = posIdx.map((_, k) => POS[k]);
+    const lab = c => ({show: true, color: textOn(c), fontSize: 11, formatter: p => Math.abs(p.value) >= 7 ? nf(Math.abs(p.value), 0) + '%' : ''});
+    const series = [];
+    if (ni !== null) {
+      const nc = css('muted');
+      series.push({name: L[ni], type: 'bar', stack: 's', barWidth: 22, itemStyle: {color: nc}, data: rows.map(r => -r[ni] / 2), label: {show: false}},
+        {name: L[ni], type: 'bar', stack: 's', barWidth: 22, itemStyle: {color: nc}, data: rows.map(r => r[ni] / 2), label: {show: false}});
+    }
+    negIdx.slice().reverse().forEach(i => { const c = negCol[negIdx.indexOf(i)];
+      series.push({name: L[i], type: 'bar', stack: 's', barWidth: 22, itemStyle: {color: c}, data: rows.map(r => -r[i]), label: lab(c)}); });
+    posIdx.forEach((i, k) => { const c = posCol[k];
+      series.push({name: L[i], type: 'bar', stack: 's', barWidth: 22, itemStyle: {color: c}, data: rows.map(r => r[i]), label: lab(c)}); });
+    series[0].markLine = {silent: true, symbol: 'none', lineStyle: {color: css('ink2'), width: 1.5, type: 'solid'}, label: {show: false}, data: [{xAxis: 0}]};
+    return Object.assign(base(), {
+      legend: {top: 0, left: 0, itemWidth: 10, itemHeight: 10, textStyle: {color: css('ink2')}, data: L},
+      grid: {left: 140, right: 20, top: 40, bottom: 24},
+      tooltip: tip({trigger: 'axis', axisPointer: {type: 'shadow'}, formatter: ps => { const i = ps[0].dataIndex;
+        return `<b>${esc(b.categories[i])}</b><br>` + L.map((l, k) => `${esc(l)}: ${nf(rows[i][k], 1)}%`).join('<br>'); }}),
+      xAxis: ax({type: 'value', axisLabel: {color: css('ink2'), fontSize: 12, formatter: v => nf(Math.abs(v), 0) + '%'}}),
+      yAxis: ax({type: 'category', data: b.categories.map(String), inverse: true, splitLine: {show: false}, axisLabel: {color: css('ink2'), fontSize: 12, width: 130, overflow: 'truncate'}}),
+      series
+    });
+  }
+};
+
+/* Quadrant: ma trận 4 vùng có tên ý nghĩa */
+R.quadrant = {
+  h: () => 420,
+  chart(b, ctx) {
+    const d = dec(b), Pn = b.points, xs = Pn.map(p => num(p.x)), ys = Pn.map(p => num(p.y));
+    const xS = num(b.xSplit) ?? median(xs), yS = num(b.ySplit) ?? median(ys);
+    const [x0, x1] = niceBounds(Math.min(...xs, xS), Math.max(...xs, xS), true);
+    const [y0, y1] = niceBounds(Math.min(...ys, yS), Math.max(...ys, yS), true);
+    const q = b.quadrants || {}, tone = Object.assign({tl: 'neutral', tr: 'good', bl: 'bad', br: 'warn'}, b.tones || {});
+    const tc = {good: css('poskey'), bad: css('negkey'), warn: css('warn'), neutral: css('accent'), none: 'transparent'};
+    const area = (name, a, c, z, e, t, pos) => [{name: name || '', xAxis: a, yAxis: c, itemStyle: {color: tc[t] || tc.neutral, opacity: 0.08}, label: {position: pos}}, {xAxis: z, yAxis: e}];
+    const hi = new Set((b.highlight || []).map(String)), hc = {bad: css('negkey'), good: css('poskey'), accent: css('accent')}[b.highlightTone || 'accent'];
+    const hl = {bad: css('bad'), good: css('good'), accent: css('ink')}[b.highlightTone || 'accent'];
+    const sizes = Pn.map(p => num(p.size)), smax = Math.max(...clean(sizes), 0);
+    return Object.assign(base(), {
+      grid: {left: 60, right: 30, top: 16, bottom: 50},
+      tooltip: tip({trigger: 'item', formatter: p => { const o = Pn[p.dataIndex];
+        return `<b>${esc(o.name)}</b><br>${esc(b.xLabel || 'X')}: ${nf(o.x, b.xDecimals ?? d)}<br>${esc(b.yLabel || 'Y')}: ${nf(o.y, b.yDecimals ?? d)}` + (o.size != null ? `<br>${esc(b.sizeLabel || 'Quy mô')}: ${nf(o.size, d)}` : ''); }}),
+      xAxis: ax({type: 'value', min: x0, max: x1, name: b.xLabel, nameLocation: 'middle', nameGap: 30, nameTextStyle: {color: css('ink2')}, splitLine: {show: false}}),
+      yAxis: ax({type: 'value', min: y0, max: y1, name: b.yLabel, nameLocation: 'middle', nameGap: 40, nameTextStyle: {color: css('ink2')}, splitLine: {show: false}}),
+      series: [{type: 'scatter',
+        data: Pn.map((p, i) => ({name: p.name, value: [xs[i], ys[i]], symbolSize: smax && sizes[i] !== null ? 10 + 30 * Math.sqrt(sizes[i] / smax) : 13,
+          itemStyle: {color: hi.has(String(p.name)) ? hc : css('total'), borderColor: css('card'), borderWidth: 2},
+          label: {position: xs[i] > x0 + (x1 - x0) * 0.72 ? 'left' : 'right', color: hi.has(String(p.name)) ? hl : css('ink'), fontWeight: hi.has(String(p.name)) ? 650 : 400}})),
+        label: {show: true, position: 'right', fontSize: 13, formatter: p => p.data.name}, labelLayout: {moveOverlap: 'shiftY'},
+        markLine: {silent: true, symbol: 'none', label: {show: false}, lineStyle: {color: css('axis'), type: 'dashed'}, data: [{xAxis: xS}, {yAxis: yS}]},
+        markArea: {silent: true, label: {color: css('ink2'), fontWeight: 600, fontSize: 13, distance: 8},
+          data: [area(q.tl, x0, yS, xS, y1, tone.tl, 'insideTopLeft'), area(q.tr, xS, yS, x1, y1, tone.tr, 'insideTopRight'),
+                 area(q.bl, x0, y0, xS, yS, tone.bl, 'insideBottomLeft'), area(q.br, xS, y0, x1, yS, tone.br, 'insideBottomRight')]}}]
+    });
+  }
+};
+
+/* Heatmap: ma trận (cohort, kênh × tháng) + tổng ở biên trên và biên phải */
+R.heatmap = {
+  h: b => Math.max(240, b.rows.length * 30 + (b.totals === false && !b.colTotals ? 60 : 120)),
+  chart(b, ctx) {
+    const d = dec(b), Rw = b.rows.map(String), Cl = b.cols.map(String), V = b.values.map(r => r.map(num));
+    const tot = b.totals ?? 'sum';
+    const agg = a => { const v = clean(a); return !v.length ? null : tot === 'avg' ? v.reduce((s, x) => s + x, 0) / v.length : v.reduce((s, x) => s + x, 0); };
+    const colT = b.colTotals ? b.colTotals.map(num) : Cl.map((_, j) => agg(V.map(r => r[j])));
+    const rowT = b.rowTotals ? b.rowTotals.map(num) : V.map(r => agg(r));
+    const showCol = b.colTotals ? true : tot !== false, showRow = b.rowTotals ? true : tot !== false;
+    const all = clean(V.flat()), div = b.scale === 'div';
+    const M = Math.max(...all.map(Math.abs)), vmin = div ? -M : Math.min(...all), vmax = div ? M : Math.max(...all);
+    const dark = isDark();
+    const ramp = div ? (dark ? ['#c47a6e', '#6b4740', '#2c261f', '#3e536b', '#8fb3d9'] : ['#d98476', '#f0c4bc', '#f3ede4', '#bcd3ea', '#6f97c4'])
+      : (dark ? ['#2a241e', '#2f3a46', '#466283', '#6f97c4', '#a9c4e0'] : ['#f7f2ea', '#dde7f1', '#b9cfe6', '#8fb3d9', '#5f88b5']);
+    const labW = Math.min(150, 16 + 7.4 * Math.max(...Rw.map(r => r.length))), top = showCol ? 86 : 12, rightW = showRow ? 112 : 12, bottom = 30;
+    const cellW = (ctx.w - labW - rightW) / Cl.length, showLab = b.labels ?? (cellW >= 36);
+    const strong = v => div ? Math.abs(v) / (M || 1) > 0.85 : (v - vmin) / ((vmax - vmin) || 1) > 0.85;
+    const cellTxt = v => strong(v) ? (dark ? '#0e0f11' : '#ffffff') : css('ink');
+    const data = [];
+    V.forEach((r, i) => r.forEach((v, j) => { if (v !== null) data.push({value: [j, i, v], label: {color: cellTxt(v)}}); }));
+    const fmtOf = f => f === 'pct' ? v => nf(v, d) + '%' : f === 'num' ? v => nf(v, b.totalsDecimals ?? d) : null;
+    const fmt = fmtOf(b.format) || (v => nf(v, d));
+    const fmtCol = fmtOf(b.colFormat) || fmt, fmtRow = fmtOf(b.rowFormat) || fmt;
+    const grid = [{left: labW, right: rightW, top, bottom}],
+      xAxis = [ax({type: 'category', data: Cl, splitLine: {show: false}, axisLine: {show: false}, gridIndex: 0, axisLabel: {color: css('ink2'), fontSize: 12, interval: 0, hideOverlap: true}})],
+      yAxis = [ax({type: 'category', data: Rw, inverse: true, splitLine: {show: false}, axisLine: {show: false}, gridIndex: 0})];
+    const series = [{type: 'heatmap', data, xAxisIndex: 0, yAxisIndex: 0, itemStyle: {borderColor: css('card'), borderWidth: 2},
+      label: {show: showLab, fontSize: 11, formatter: p => fmt(p.value[2])}}];
+    const colName = b.colTotalsName || (b.colTotals ? 'Biên cột' : tot === 'avg' ? 'TB cột' : 'Tổng cột');
+    const rowName = b.rowTotalsName || (b.rowTotals ? 'Biên hàng' : tot === 'avg' ? 'TB hàng' : 'Tổng hàng');
+    if (showCol) {
+      const k = grid.length, cmax = Math.max(...clean(colT));
+      grid.push({left: labW, right: rightW, top: 24, height: top - 36});
+      xAxis.push({gridIndex: k, type: 'category', data: Cl, show: false}); yAxis.push({gridIndex: k, type: 'value', show: false});
+      series.push({name: colName, type: 'bar', xAxisIndex: k, yAxisIndex: k, barWidth: '62%',
+        data: colT.map(v => ({value: v, itemStyle: {color: v === cmax ? css('total') : css('muted'), borderRadius: [3, 3, 0, 0]},
+          label: {show: v === cmax, position: 'top', color: css('ink'), fontSize: 11, fontWeight: 600, formatter: p => fmtCol(p.value)}}))});
+    }
+    if (showRow) {
+      const k = grid.length, rmax = Math.max(...clean(rowT));
+      grid.push({right: 48, width: rightW - 60, top, bottom});
+      xAxis.push({gridIndex: k, type: 'value', show: false}); yAxis.push({gridIndex: k, type: 'category', data: Rw, inverse: true, show: false});
+      series.push({name: rowName, type: 'bar', xAxisIndex: k, yAxisIndex: k, barWidth: '62%',
+        data: rowT.map(v => ({value: v, itemStyle: {color: v === rmax ? css('total') : css('muted'), borderRadius: [0, 3, 3, 0]},
+          label: {show: v === rmax, position: 'right', color: css('ink'), fontSize: 11, fontWeight: 600, formatter: p => fmtRow(p.value)}}))});
+    }
+    return Object.assign(base(), {grid, xAxis, yAxis, series,
+      visualMap: {show: false, seriesIndex: 0, dimension: 2, min: vmin, max: vmax, inRange: {color: ramp}},
+      tooltip: tip({trigger: 'item', formatter: p => p.seriesType === 'heatmap'
+        ? `${esc(Rw[p.value[1]])} · ${esc(Cl[p.value[0]])}: <b>${fmt(p.value[2])}</b>`
+        : `${esc(p.seriesName)} · ${esc(p.name)}: <b>${(p.seriesName === colName ? fmtCol : fmtRow)(p.value)}</b>`})});
+  }
+};
+
+/* Stacked: cơ cấu theo thời gian; có giá trị âm → kiểu P&L (thu nhập trên 0, chi phí dưới 0, đường ròng) */
+R.stacked = {chart(b, ctx) {
+  const d = dec(b), u = unitOf(b), X = b.x.map(String);
+  let S = b.series.map(s => ({name: String(s.name), data: s.data.map(num)}));
+  const pnl = S.some(s => s.data.some(v => v !== null && v < 0)), pct = !!b.percent && !pnl;
+  const totals = X.map((_, i) => S.reduce((a, s) => a + (s.data[i] || 0), 0));
+  if (pct) S = S.map(s => ({name: s.name, data: s.data.map((v, i) => v === null ? null : totals[i] ? v / totals[i] * 100 : 0)}));
+  const BLUE = ['#7ba3cc', '#a3c1e0', '#c7d9ec', '#e0eaf5'], RED = ['#d98476', '#e8a89e', '#f2cbc4', '#f8e2de'];
+  const cat = [css('accent'), css('c2'), css('c3'), css('c4'), css('c5')];
+  let bi = 0, ri = 0;
+  const colorOf = S.map((s, k) => pnl ? (s.data.some(v => v < 0) ? RED[ri++ % 4] : BLUE[bi++ % 4]) : cat[k % 5]);
+  const maxAbs = Math.max(...X.map((_, i) => S.reduce((a, s) => a + Math.abs(s.data[i] || 0), 0)));
+  const series = S.map((s, k) => ({name: s.name, type: 'bar', stack: 'a', barMaxWidth: 46, itemStyle: {color: colorOf[k]},
+    data: s.data, label: {show: true, color: textOn(colorOf[k]), fontSize: 11,
+      formatter: p => p.value !== null && Math.abs(p.value) >= maxAbs * 0.1 ? (pct ? nf(p.value, 0) + '%' : nf(p.value, d)) : ''}}));
+  if (pnl && b.net !== false) {
+    const net = X.map((_, i) => S.reduce((a, s) => a + (s.data[i] || 0), 0));
+    series.push({name: b.netName || 'Ròng', type: 'line', data: net, symbol: 'circle', symbolSize: 7, z: 5,
+      lineStyle: {color: css('ink'), width: 2}, itemStyle: {color: css('ink'), borderColor: css('card'), borderWidth: 2},
+      endLabel: {show: true, color: css('ink'), fontWeight: 600, formatter: p => `${b.netName || 'Ròng'} ${nf(p.value, d)}`}});
+  } else if (!pct && b.totals !== false) {
+    series.push({name: 'Tổng', type: 'bar', stack: 'a', data: X.map(() => 0), silent: true, tooltip: {show: false}, itemStyle: {color: 'transparent'},
+      label: {show: true, position: 'top', color: css('ink'), fontWeight: 600, fontSize: 12, formatter: p => nf(totals[p.dataIndex], d)}});
+  }
+  return Object.assign(base(), {
+    legend: {top: 0, left: 0, itemWidth: 10, itemHeight: 10, textStyle: {color: css('ink2')}, data: S.map(s => s.name)},
+    grid: {left: 52, right: pnl ? 110 : 16, top: 40, bottom: 30},
+    tooltip: tip({trigger: 'axis', axisPointer: {type: 'shadow'}, valueFormatter: v => v === 0 ? '' : pct ? nf(v, 1) + '%' : nf(v, d) + ' ' + u}),
+    xAxis: ax({type: 'category', data: X, splitLine: {show: false}}),
+    yAxis: ax({type: 'value', axisLine: {show: false}, max: pct ? 100 : undefined, axisLabel: {color: css('ink2'), fontSize: 12, formatter: v => pct ? v + '%' : nf(v, 0)}}),
+    series
+  });
+}};
+
+/* Icon array: tỷ lệ nhỏ hiển thị thành "x trên 100" */
+R.iconarray = {html(b) {
+  const wrap = el('div', 'ia');
+  for (const it of b.items) {
+    const per = it.per || b.per || 100, cols = per >= 1000 ? 40 : 10, r = per >= 1000 ? 2.2 : 5, g = per >= 1000 ? 6 : 14;
+    const on = Math.round(num(it.rate) * per), rowsN = Math.ceil(per / cols);
+    const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('width', cols * g); svg.setAttribute('height', rowsN * g); svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', `${it.label}: ${on} trên ${per}`);
+    for (let k = 0; k < per; k++) {
+      const c = document.createElementNS(ns, 'circle'), idx = per - 1 - k;
+      c.setAttribute('cx', (k % cols) * g + g / 2); c.setAttribute('cy', Math.floor(k / cols) * g + g / 2); c.setAttribute('r', r);
+      c.setAttribute('class', idx < on ? 'on' + (b.tone === 'bad' ? ' bad' : '') : 'off'); svg.append(c);
+    }
+    const fig = el('figure'), cap = el('figcaption');
+    fig.append(el('div', 'nm', it.label), svg);
+    cap.append(el('b', '', `${on.toLocaleString('vi-VN')} trên ${per.toLocaleString('vi-VN')}`), document.createTextNode(it.note ? ' · ' + it.note : ''));
+    fig.append(cap); wrap.append(fig);
+  }
+  return wrap;
+}};
+
+/* Table: bảng chi tiết gọn */
+R.table = {html(b) {
+  const cols = b.columns, box = el('div', 'scroll'), t = el('table', 'stack'), th = el('thead'), hr = el('tr');
+  cols.forEach(c => hr.append(el('th', c.type && c.type !== 'text' ? 'r' : '', c.label)));
+  th.append(hr); t.append(th);
+  const tb = el('tbody'), hiSet = new Set((b.highlight || []).map(String));
+  const cell = (c, v) => {
+    const td = el('td', c.type && c.type !== 'text' ? 'r' : ''); td.dataset.l = c.label; const dd = c.decimals ?? dec(b);
+    if (c.type === 'num') td.textContent = nf(v, dd);
+    else if (c.type === 'pct') td.textContent = num(v) === null ? '–' : nf(v, dd) + '%';
+    else if (c.type === 'delta') { td.textContent = sg(v, dd) + (c.suffix || ''); const n = num(v);
+      if (n !== null && n !== 0 && c.good !== 'none') td.className = 'r ' + (((n > 0) === (c.good !== 'down')) ? 'up-good' : 'down-bad'); }
+    else td.textContent = v ?? '';
+    return td;
+  };
+  b.rows.forEach(r => { const tr = el('tr', hiSet.has(String(r[cols[0].key])) ? 'hl' : ''); cols.forEach(c => tr.append(cell(c, r[c.key]))); tb.append(tr); });
+  if (b.totalRow) { const tr = el('tr', 'tot'); cols.forEach(c => tr.append(cell(c, b.totalRow[c.key]))); tb.append(tr); }
+  t.append(tb); box.append(t); return box;
+}};
+
+/* ECharts thô: dùng cho chart mới chưa có trong thư viện (màu viết dạng "$accent", "$bad", "$muted"...) */
+R.echarts = {chart(b) { return Object.assign(base(), resolveTokens(JSON.parse(JSON.stringify(b.option)))); }};
+
+/* ---------- dựng trang ---------- */
+function spark(vals) {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), v = clean(vals);
+  const lo = Math.min(...v), hi = Math.max(...v), n = vals.length;
+  svg.setAttribute('class', 'spark'); svg.setAttribute('viewBox', '0 0 100 24'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+  const pl = document.createElementNS(ns, 'polyline');
+  pl.setAttribute('points', vals.map((x, i) => x === null ? '' : `${(i / (n - 1) * 100).toFixed(2)},${(22 - (hi === lo ? 0.5 : (x - lo) / (hi - lo)) * 20).toFixed(2)}`).filter(Boolean).join(' '));
+  svg.append(pl); return svg;
+}
+function renderStatic() {
+  document.title = spec.title || 'Dashboard';
+  $('title').textContent = spec.title || '';
+  $('subtitle').textContent = spec.subtitle || '';
+  $('sample').hidden = !spec.sample;
+  const msg = spec.message || [];
+  $('msgbox').hidden = !msg.length; $('message').replaceChildren(...msg.map(m => el('li', '', m)));
+  $('kpis').hidden = !(spec.kpis || []).length;
+  $('kpis').replaceChildren(...(spec.kpis || []).map(k => {
+    const box = el('div', 'kpi'), d = k.decimals ?? spec.decimals ?? 1; box.append(el('div', 'l', k.label));
+    const v = el('div', 'v', k.signed ? sg(k.value, d) : nf(k.value, d)); if (k.unit) v.append(el('small', '', k.unit)); box.append(v);
+    if (Array.isArray(k.spark) && clean(k.spark.map(num)).length > 1) box.append(spark(k.spark.map(num)));
+    const delta = (dv, unit, vs, dd) => {
+      const g = k.good || 'up', n = num(dv), cls = g === 'none' || n === 0 ? 'neutral' : ((n > 0) === (g === 'up') ? 'up-good' : 'down-bad');
+      const dl = el('div', 'd ' + cls, (n > 0 ? '▲ ' : n < 0 ? '▼ ' : '■ ') + sg(n, dd) + (unit ? ' ' + unit : '') + ' ');
+      dl.append(el('span', '', vs || '')); box.append(dl);
+    };
+    if (num(k.delta) !== null) delta(k.delta, k.deltaUnit, k.vs, k.deltaDecimals ?? d);
+    if (num(k.delta2) !== null) delta(k.delta2, k.deltaUnit2 ?? k.deltaUnit, k.vs2, k.deltaDecimals ?? d);
+    if (k.note) box.append(el('div', 'n', k.note));
+    return box;
+  }));
+  const det = spec.details || [];
+  $('detailsbox').hidden = !det.length;
+  $('details').replaceChildren(...det.flatMap(([t, dd]) => [el('dt', '', t), el('dd', '', dd)]));
+  $('foot').textContent = spec.source || '';
+  $('editorbox').hidden = !spec.editor;
+  if (spec.editor) $('spec').value = JSON.stringify(spec, null, 2);
+}
+
+let lastW = 0;
+function renderBlocks() {
+  charts.forEach(c => c.dispose()); charts = [];
+  const wrap = $('blocks'); wrap.replaceChildren();
+  for (const b of spec.blocks || []) {
+    const card = el('section', 'card' + (b.size === 'half' ? ' half' : ''));
+    if (b.title) card.append(el('h3', '', b.title));
+    if (b.subtitle) card.append(el('p', 'sub', b.subtitle));
+    if (b.issue || b.reason) {
+      const note = el('p', 'note');
+      if (b.issue) note.append(el('b', '', 'Vấn đề: '), b.issue + ' ');
+      if (b.reason) note.append(el('b', '', 'Lý do: '), b.reason);
+      card.append(note);
+    }
+    wrap.append(card);
+    const r = R[b.type];
+    try {
+      if (!r) throw new Error(`chưa có block "${b.type}" trong thư viện`);
+      if (r.html) { card.append(r.html(b)); continue; }
+      if (!window.echarts) throw new Error('không tải được thư viện biểu đồ');
+      const div = el('div', 'chart'); card.append(div);
+      const w = div.clientWidth || 600; div.style.height = (b.height || (r.h ? r.h(b, w) : 360)) + 'px';
+      const c = echarts.init(div, null, {renderer: 'svg'}); c.setOption(r.chart(b, {w})); charts.push(c);
+    } catch (e) { card.append(el('p', 'err', 'Lỗi block: ' + e.message)); }
+  }
+  lastW = wrap.clientWidth;
+}
+
+function setMode(m) {
+  if (m === 'auto') delete body.dataset.mode; else body.dataset.mode = m;
+  try { m === 'auto' ? localStorage.removeItem('dash-mode') : localStorage.setItem('dash-mode', m); } catch (e) {}
+  applyTheme();
+}
+function applyTheme() {
+  const m = body.dataset.mode, r = root.dataset.theme;
+  const dark = m ? m === 'dark' : r ? r === 'dark' : darkMQ.matches;
+  const changed = dark !== isDark(); body.classList.toggle('dark', dark);
+  for (const bt of document.querySelectorAll('.seg button')) bt.setAttribute('aria-pressed', String(bt.dataset.m === (m || 'auto')));
+  if (changed) renderBlocks();
+}
+for (const bt of document.querySelectorAll('.seg button')) bt.addEventListener('click', () => setMode(bt.dataset.m));
+const mo = new MutationObserver(applyTheme); mo.observe(root, {attributes: true, attributeFilter: ['data-theme']});
+darkMQ.addEventListener && darkMQ.addEventListener('change', applyTheme);
+let rt = 0;
+const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => {
+  const w = $('blocks').clientWidth; if (Math.abs(w - lastW) > 40) renderBlocks(); else charts.forEach(c => c.resize()); }, 150); });
+ro.observe($('blocks'));
+$('apply').addEventListener('click', () => {
+  try { spec = JSON.parse($('spec').value); $('err').textContent = ''; renderStatic(); renderBlocks(); }
+  catch (e) { $('err').textContent = 'JSON lỗi: ' + e.message; }
+});
+renderStatic(); applyTheme(); renderBlocks();
+}
+</script>
+</body>
+</html>
