@@ -17,6 +17,7 @@ Mỗi phân tích mới cho ra **một file HTML gọn**, đọc từ trên xu�
 - Đơn vị mặc định là tỷ đồng. Số hiển thị kiểu Việt Nam (48,2 và 1.234): template tự định dạng, spec chỉ chứa số thô.
 - Tối đa 5 KPI và 5–6 block. Block nào không chứng minh cho thông điệp thì bỏ.
 - **Không đưa dữ liệu cấp khách hàng** (tên, CIF, số thẻ, số điện thoại) vào spec. Toàn bộ dữ liệu nằm trong file HTML và đi theo file khi được chia sẻ. Chỉ dùng số tổng hợp.
+- Dashboard cần bộ lọc thì làm theo quy ước E10 trong `references/chart-rules.md` (bấm chọn một mục, Ctrl/⌘ chọn nhiều).
 
 ## Quy trình
 
